@@ -24,18 +24,17 @@ Design rationale, literature review, and every algorithmic decision (with citati
 
 ## One-time setup (repo owner)
 
-1. **Merge the Phase 0 PR**, then enable Pages: *Settings → Pages → Deploy from a branch → `main`, folder `/docs`*.
-2. **Create the cloud environment** (claude.ai/code → Environments) — the default network policy blocks arXiv:
-   - Name: `physical-ai-daily`
-   - Network access: **Custom**, keep the default allowlist, and add `export.arxiv.org`, `arxiv.org`, `rss.arxiv.org`, `api.semanticscholar.org`, `huggingface.co`, `*.huggingface.co`, `*.hf.co`
-   - Setup script: `pip install -r requirements.txt || true`
-3. **Create the routine** (claude.ai/code → Routines):
-   - Repository `damanikjosh/physical-ai-daily`, environment `physical-ai-daily`, model Sonnet
-   - Schedule: weekdays 11:00 KST — cron `0 2 * * 1-5` (UTC)
-   - Prompt:
+1. **Enable Pages**: *Settings → Pages → Deploy from a branch → `main`, folder `/docs`*.
+2. **Create the routine and its environment** at [claude.ai/code/routines](https://claude.ai/code/routines) → **New routine**. There is no separate "Environments" page — the environment lives in a selector inside this form (and in the cloud icon above the message box at [claude.ai/code](https://claude.ai/code)):
+   - Name the routine `physical-ai-daily`; pick **Sonnet** in the prompt box's model selector; the prompt:
      > Run the Physical AI Daily update per CLAUDE.md. In order: (0) ingest rating issues, (1) ingest new arXiv papers, (2–4) run the ranking pipeline scripts and treat their output as final — do not reorder papers, (5) write the daily digest page, (6) commit and push to main. Success = a new docs/daily/ page is live on main and all rating issues are closed. If arXiv has no new announcement or is unreachable, publish a short no-update note instead of failing, and record the reason in data/runlog.jsonl. Never fabricate paper content: every summary must come from the fetched abstract.
-4. **Seed positives:** paste 15–30 arXiv IDs of papers you love (plus your own) into `data/seed_positives.txt` — the Phase 1 ranker's warm start.
-5. *Optional:* create a `rating` issue label. The prefilled links reference it, but everything works without it — the issue title is the load-bearing field.
+   - Repository: `damanikjosh/physical-ai-daily`.
+   - Environment: below the Instructions box, click the cloud icon (labelled **Default**) → **Add cloud environment** — name `physical-ai-daily`; Network access **Custom** with **"Also include default list of common package managers"** checked; Allowed domains, one per line: `export.arxiv.org`, `arxiv.org`, `rss.arxiv.org`, `api.semanticscholar.org`, `huggingface.co`, `*.huggingface.co`, `*.hf.co`; Setup script: `pip install -r requirements.txt || true`. The default **Trusted** policy blocks arXiv, which is why this environment exists.
+   - Trigger: Schedule → **Weekdays** at **11:00** (entered in your local time and converted automatically).
+   - Connectors: remove all of them — every connected connector is included by default, and this routine needs none (GitHub access is built in).
+   - Click **Create**; use **Run now** on the routine's detail page to watch the first digest land.
+3. **Seed positives:** paste 15–30 arXiv IDs of papers you love (plus your own) into `data/seed_positives.txt` — the Phase 1 ranker's warm start.
+4. *Optional:* create a `rating` issue label. The prefilled links reference it, but everything works without it — the issue title is the load-bearing field.
 
 Keep `main` unprotected, and squash-merge interactive-session PRs, so the routine's direct pushes to `main` stay permitted (design §2.3).
 
