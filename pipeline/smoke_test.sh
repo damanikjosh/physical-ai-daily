@@ -127,7 +127,7 @@ with open(f"{ds}/rated_papers.csv", "w", newline="") as f:
                 rating = 1 if i % 2 == 0 else -1
                 w.writerow([pid, f"u{u}", rating, f"2023-01-{day:02d} 00:00:00"]); day += 1
 PYEOF
-OUT=$(python3 pipeline/eval.py reproduce --repo-root "$TMP2" --skip-harvest --users 4 --min-pos 3 --min-neg 2 --loo-per-user 2 --random-negatives 5 --negative-pool 10 --variants tfidf --config "$FIXTURES/test_ranker_config.json")
+OUT=$(python3 pipeline/eval.py reproduce --repo-root "$TMP2" --skip-harvest --users 4 --min-pos 3 --min-neg 2 --loo-per-user 2 --random-negatives 5 --negative-pool 40 --variants tfidf --negatives-source rated --config "$FIXTURES/test_ranker_config.json")
 echo "$OUT" | tail -12
 python3 - "$OUT" "$TMP2" <<'PYEOF'
 import json, sys

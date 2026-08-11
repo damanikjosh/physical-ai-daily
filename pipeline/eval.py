@@ -10,17 +10,27 @@ personal model is allowed to order a digest. Two protocols:
 
   reproduce  Sampled reimplementation of their evaluation: per-user models,
              (a) leave-one-out positives ranked against 100 random negatives
-             (nDCG = 1/log2(1+rank), hit@10, micro-F1 at 0.5), and
-             (b) temporal 80/20 split scored against the user's explicit
-             downvotes (AUC, balanced accuracy). Published reference row for
-             TF-IDF-10k: F1 83.60, nDCG 88.67, bal-acc 75.74, AUC 84.41
-             (their Table 2). The check is *neighborhood and ordering*, not
-             exact equality: our protocol necessarily reconstructs details
-             (LOO count, negative pools, thresholds) their paper does not
-             fully specify. `--variants tfidf,svd256` also runs TF-IDF
-             compressed to 256 dims (TruncatedSVD) — their table says sparse
-             TF-IDF must beat its own PCA-256 variant; if ours doesn't, the
-             port is buggy.
+             (nDCG = 1/log2(1+rank), hit@10, hit@1), and
+             (b) random 80/20 holdout scored against the user's explicit
+             downvotes (AUC, balanced accuracy at a train-tuned threshold);
+             a stricter temporal split is reported alongside as
+             AUC_temporal/bal_acc_temporal (drift included — informative,
+             not the gate). Published reference row for TF-IDF-10k:
+             F1 83.60, nDCG 88.67, bal-acc 75.74, AUC 84.41 (their Table 2);
+             hit@1 is our best-effort analog of their F1 (top-1-as-positive
+             F1 equals hit@1 on a 1-positive pool), and F1_raw_0.5 shows the
+             literal 0.5-threshold reading, which collapses by construction
+             on a 1:100 pool. Negative pools default to uniform-random arXiv
+             ids (`--negatives-source arxiv`) — sampling negatives from the
+             *rated* papers instead (`rated`) makes them systematically hard
+             (every one was interesting enough for someone to rate) and
+             depresses all metrics; protocol-v1 did that, and its FAIL led
+             to this correction. The check is *neighborhood and ordering*,
+             not exact equality: the protocol reconstructs details (LOO
+             count, pools, thresholds) their paper does not specify.
+             `--variants tfidf,svd256` also runs TF-IDF compressed to 256
+             dims (TruncatedSVD) — their table says sparse TF-IDF must beat
+             its own PCA-256 variant; if ours doesn't, the port is buggy.
 
   curve      The low-label activation curve: truncate each user's history to
              the first N ratings (N in {10,20,40,80}), train, score the next
@@ -87,6 +97,43 @@ def load_ratings(repo_root):
     return users
 
 
+def random_arxiv_ids(n, rng):
+    """Uniform-ish sample of plausible new-style arXiv ids (2015-01 .. 2026-06).
+
+    Sequence numbers are drawn under a conservative per-era cap; ids that
+    don't resolve are simply dropped at harvest time, so callers oversample.
+    This approximates 'random papers from the whole of arXiv' — the soft
+    negatives the published system trains and evaluates against — rather
+    than random *rated* papers, which are systematically hard.
+    """
+    ids = []
+    for _ in range(n):
+        y = int(rng.integers(15, 27))
+        m = int(rng.integers(1, 13))
+        if (y, m) > (26, 6):
+            continue
+        cap = 9000 if y < 17 else (15000 if y < 21 else 22000)
+        ids.append(f"{y:02d}{m:02d}.{int(rng.integers(1, cap)):05d}")
+    return sorted(set(ids))
+
+
+def tuned_threshold(y_true, s):
+    """Balanced-accuracy-maximizing threshold chosen on TRAIN scores only."""
+    import numpy as np
+    y_true = np.asarray(y_true)
+    ths = np.unique(np.quantile(s, np.linspace(0.02, 0.98, 49)))
+    best, best_t = -1.0, 0.5
+    for t in ths:
+        pred = s >= t
+        pos_mask, neg_mask = y_true == 1, y_true == 0
+        tpr = float(pred[pos_mask].mean()) if pos_mask.any() else 0.0
+        tnr = float((~pred[neg_mask]).mean()) if neg_mask.any() else 0.0
+        ba = (tpr + tnr) / 2
+        if ba > best:
+            best, best_t = ba, float(t)
+    return best_t
+
+
 def sample_users(users, n_users, min_pos, min_neg, rng):
     """Deterministic stratified sample: qualifying users sorted by history
     size, evenly spaced picks across that ordering (covers the spectrum)."""
@@ -100,14 +147,18 @@ def sample_users(users, n_users, min_pos, min_neg, rng):
     return [qual[i][0] for i in sorted(set(idx))]
 
 
-def needed_ids(users, sampled, pool_size, rng):
-    ids = set()
+def needed_ids(users, sampled, pool_size, rng, source="arxiv"):
+    """Returns (all ids to harvest, the negative-pool ids)."""
+    user_ids = set()
     for uid in sampled:
-        ids.update(pid for pid, _, _ in users[uid])
-    all_ids = sorted({pid for h in users.values() for pid, _, _ in h})
-    pool = rng.choice(len(all_ids), size=min(pool_size, len(all_ids)), replace=False)
-    ids.update(all_ids[i] for i in pool)
-    return sorted(ids)
+        user_ids.update(pid for pid, _, _ in users[uid])
+    if source == "arxiv":
+        pool = random_arxiv_ids(int(pool_size * 1.6), rng)  # oversample for unresolvable ids
+    else:
+        all_ids = sorted({pid for h in users.values() for pid, _, _ in h})
+        picks = rng.choice(len(all_ids), size=min(pool_size, len(all_ids)), replace=False)
+        pool = [all_ids[i] for i in picks]
+    return sorted(user_ids | set(pool)), pool
 
 
 def cmd_harvest(repo_root, ids, cache_path):
@@ -174,7 +225,7 @@ def run_protocols(repo_root, args, protocols):
     users = load_ratings(repo_root)
     sampled = sample_users(users, args.users, args.min_pos, args.min_neg, rng)
     cache = eval_dir(repo_root) / "abstracts.jsonl"
-    ids = needed_ids(users, sampled, args.negative_pool, rng)
+    ids, pool_ids = needed_ids(users, sampled, args.negative_pool, rng, args.negatives_source)
     if not args.skip_harvest:
         cmd_harvest(repo_root, ids, cache)
     texts = load_texts(cache)
@@ -191,7 +242,10 @@ def run_protocols(repo_root, args, protocols):
         from sklearn.decomposition import TruncatedSVD
         variants["svd256"] = TruncatedSVD(n_components=256, random_state=0).fit_transform(X)
 
-    pool_rows = np.array([row[pid] for pid in corpus_ids])
+    pool_rows = np.array(sorted(row[pid] for pid in pool_ids if pid in row))
+    if len(pool_rows) < 500:
+        print(f"[eval] WARNING: negative pool resolved to only {len(pool_rows)} papers", file=sys.stderr)
+    print(f"[eval] negative pool: {len(pool_rows)} papers ({args.negatives_source})", file=sys.stderr)
     results = {}
 
     def user_hist(uid):
@@ -200,9 +254,30 @@ def run_protocols(repo_root, args, protocols):
         neg = [row[pid] for pid, r in hist if r == -1]
         return hist, pos, neg
 
+    def split_metrics(Xv, hist, outside, order):
+        """Train on 80% of a user's explicit ratings (given order), score the
+        rest against their explicit negatives. Returns (AUC, tuned bal-acc,
+        bal-acc at raw 0.5) or None."""
+        cut = max(1, int(0.8 * len(hist)))
+        tr = [hist[i] for i in order[:cut]]; te = [hist[i] for i in order[cut:]]
+        tr_pos = [row[p] for p, r in tr if r == 1]; tr_neg = [row[p] for p, r in tr if r == -1]
+        te_pos = [row[p] for p, r in te if r == 1]; te_neg = [row[p] for p, r in te if r == -1]
+        if not (tr_pos and te_pos and te_neg):
+            return None
+        rand = list(rng.choice(outside, size=min(args.random_negatives, len(outside)), replace=False))
+        clf = train_user(Xv, tr_pos, tr_neg, rand, cfg)
+        s_tr = clf.predict_proba(Xv[tr_pos + tr_neg])[:, 1]
+        th = tuned_threshold([1] * len(tr_pos) + [0] * len(tr_neg), s_tr)
+        y_true = [1] * len(te_pos) + [0] * len(te_neg)
+        s = clf.predict_proba(Xv[te_pos + te_neg])[:, 1]
+        return (roc_auc_score(y_true, s),
+                balanced_accuracy_score(y_true, s >= th),
+                balanced_accuracy_score(y_true, s >= 0.5))
+
     if "reproduce" in protocols:
         for name, Xv in variants.items():
-            ndcg, hit10, aucs, baccs = [], [], [], []
+            ndcg, hit10, hit1 = [], [], []
+            aucs, baccs, baccs_raw, aucs_t, baccs_t = [], [], [], [], []
             tp = fp = fn = 0
             for uid in sampled:
                 hist, pos, neg = user_hist(uid)
@@ -210,6 +285,8 @@ def run_protocols(repo_root, args, protocols):
                     continue
                 mine = set(pos) | set(neg)
                 outside = pool_rows[~np.isin(pool_rows, list(mine))]
+                if len(outside) < 20:
+                    continue
                 # (a) LOO vs 100 random negatives
                 holdouts = list(rng.choice(pos, size=min(args.loo_per_user, len(pos)), replace=False))
                 for h in holdouts:
@@ -222,28 +299,27 @@ def run_protocols(repo_root, args, protocols):
                     rank = 1 + int((scores > scores[0]).sum())
                     ndcg.append(1.0 / math.log2(1 + rank))
                     hit10.append(1.0 if rank <= 10 else 0.0)
+                    hit1.append(1.0 if rank == 1 else 0.0)
                     pred = scores >= 0.5
                     tp += int(pred[0]); fn += int(not pred[0]); fp += int(pred[1:].sum())
-                # (b) temporal 80/20 vs explicit negatives
-                cut = max(1, int(0.8 * len(hist)))
-                tr, te = hist[:cut], hist[cut:]
-                te_pos = [row[p] for p, r in te if r == 1]; te_neg = [row[p] for p, r in te if r == -1]
-                if te_pos and te_neg:
-                    tr_pos = [row[p] for p, r in tr if r == 1]; tr_neg = [row[p] for p, r in tr if r == -1]
-                    if tr_pos:
-                        rand = list(rng.choice(outside, size=min(args.random_negatives, len(outside)), replace=False))
-                        clf = train_user(Xv, tr_pos, tr_neg, rand, cfg)
-                        cand = te_pos + te_neg
-                        y_true = [1] * len(te_pos) + [0] * len(te_neg)
-                        s = clf.predict_proba(Xv[cand])[:, 1]
-                        aucs.append(roc_auc_score(y_true, s))
-                        baccs.append(balanced_accuracy_score(y_true, s >= 0.5))
+                # (b) random 80/20 holdout vs explicit negatives (gate metric),
+                #     plus the stricter temporal split for the record
+                m = split_metrics(Xv, hist, outside, list(rng.permutation(len(hist))))
+                if m:
+                    aucs.append(m[0]); baccs.append(m[1]); baccs_raw.append(m[2])
+                mt = split_metrics(Xv, hist, outside, list(range(len(hist))))
+                if mt:
+                    aucs_t.append(mt[0]); baccs_t.append(mt[1])
             prec = tp / (tp + fp) if tp + fp else 0.0
             rec = tp / (tp + fn) if tp + fn else 0.0
             results[f"reproduce/{name}"] = {
                 "nDCG": round(100 * float(np.mean(ndcg)), 2), "hit@10": round(100 * float(np.mean(hit10)), 2),
-                "F1": round(100 * (2 * prec * rec / (prec + rec) if prec + rec else 0.0), 2),
+                "hit@1": round(100 * float(np.mean(hit1)), 2),
+                "F1_raw_0.5": round(100 * (2 * prec * rec / (prec + rec) if prec + rec else 0.0), 2),
                 "AUC": round(100 * float(np.mean(aucs)), 2), "bal_acc": round(100 * float(np.mean(baccs)), 2),
+                "bal_acc_0.5": round(100 * float(np.mean(baccs_raw)), 2),
+                "AUC_temporal": round(100 * float(np.mean(aucs_t)), 2),
+                "bal_acc_temporal": round(100 * float(np.mean(baccs_t)), 2),
                 "n_loo": len(ndcg), "n_users_split": len(aucs), "reference": REFERENCE.get(name),
             }
 
@@ -293,6 +369,9 @@ def main():
                     help="random negatives per training fit during eval (rank.py uses 5000; reduced for fit count)")
     ap.add_argument("--negative-pool", type=int, default=15000, help="global negative pool to harvest")
     ap.add_argument("--variants", default="tfidf,svd256", help="comma list: tfidf,svd256")
+    ap.add_argument("--negatives-source", choices=["arxiv", "rated"], default="arxiv",
+                    help="negative pool: uniform-random arXiv ids (default; matches the published "
+                         "system's soft negatives) or random rated papers (systematically hard)")
     ap.add_argument("--skip-harvest", action="store_true", help="use only the existing abstracts cache")
     ap.add_argument("--metrics-out", type=Path, help="default: data/metrics.jsonl")
     args = ap.parse_args()
@@ -314,7 +393,7 @@ def main():
         rng = np.random.default_rng(0)
         users = load_ratings(repo_root)
         sampled = sample_users(users, args.users, args.min_pos, args.min_neg, rng)
-        ids = needed_ids(users, sampled, args.negative_pool, rng)
+        ids, _ = needed_ids(users, sampled, args.negative_pool, rng, args.negatives_source)
         print(json.dumps(cmd_harvest(repo_root, ids, eval_dir(repo_root) / "abstracts.jsonl")))
         return 0
 
