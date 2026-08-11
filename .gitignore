@@ -5,3 +5,6 @@ __pycache__/
 # Offline-eval workspace. The Scholar Inbox ratings dataset is CC BY-NC-ND:
 # downloaded here at eval time, never committed (docs/design.md §7.1).
 data/eval/
+
+# Ephemeral per-run ranker output; the audit trail lives in data/shown.jsonl.
+data/scores_today.json

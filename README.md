@@ -15,12 +15,14 @@ The whole loop, with zero servers:
 
 Design rationale, literature review, and every algorithmic decision (with citations): **[docs/design.md](docs/design.md)**.
 
-## Status — Phase 0 (scaffold)
+## Status
 
-- [x] Pipeline: `ingest.py` / `ratings.py` / `select.py`, stdlib-only, offline-tested (`bash pipeline/smoke_test.sh`)
-- [x] Digest skeleton + rating capture, live from the first run
-- [ ] One-time setup (below)
-- [ ] Phase 1: personal ranker (`rank.py` + `eval.py`), validated on the public Scholar Inbox dataset before going live
+- [x] **Phase 0** — pipeline (`ingest` / `ratings` / `select`), digest + rating capture, offline smoke test (`bash pipeline/smoke_test.sh`)
+- [x] Routine live: weekdays 11:00 KST, publishing straight to `main`
+- [x] **Phase 1 code** — `rank.py` (per-user logistic regression over TF-IDF-10k, 5k random negatives, C/V/S-weighted BCE), `eval.py` (Scholar Inbox reproduction + low-label activation curve), `onboarding.py` (stratified cold-start batch)
+- [ ] **Phase 1 activation** — run `python3 pipeline/eval.py all` in the routine environment; if the reproduction lands in the neighborhood of the published Table 2 row (TF-IDF: F1 83.6 / nDCG 88.7 / bal-acc 75.7 / AUC 84.4) and beats its own SVD-256 variant, set `activated: true` and `min_positives` (from the curve) in `pipeline/ranker_config.json`. Until then every digest stays Phase 0-ordered.
+- [ ] **Onboarding batch** — `python3 pipeline/ingest.py --days 90 --no-hf && python3 pipeline/onboarding.py`, then rate the generated page (~40 papers, ten minutes)
+- [ ] **Phase 2** — embeddings only if the harness proves them; elicit + explore slots; stats page
 
 ## One-time setup (repo owner)
 

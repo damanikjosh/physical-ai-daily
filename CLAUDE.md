@@ -23,13 +23,17 @@ Run `python3 pipeline/ingest.py` (defaults: today KST, 4-day submission lookback
 - Exit code 2 / `"status": "arxiv_unreachable"` → wait a few minutes, retry once. Still down → **degraded path** in step 4.
 - `"new": 0` is normal after weekends/holidays (arXiv announces Sun–Thu ET) → degraded path with a matching note.
 
-### 2–3. Featurize + rank (Phase 1+ — not yet active)
+### 2–3. Rank
 
-Phase 0 ships no ranker. When `pipeline/rank.py` lands (Phase 1), it runs here, between ingest and select. Until then, skip.
+Run `python3 pipeline/rank.py` and read its JSON summary.
+
+- `"status": "scored"` → it wrote `data/scores_today.json`; pass it to select in step 4.
+- `"status": "inactive"` (activation gate off, cold start, or no candidates) → run select **without** `--scores`; the digest falls back to the Phase 0 ordering. Never override this decision, and never edit `pipeline/ranker_config.json` in a routine run — that gate is flipped only by the design §7.1 validation workflow.
+- If rank.py warns that labeled ids lack stored text, run `python3 pipeline/ingest.py --ids-file data/seed_positives.txt` (idempotent) and rerun rank.py once.
 
 ### 4. Assemble the slate + digest skeleton
 
-Run `python3 pipeline/select.py`. It orders today's candidates (Phase 0 policy: HF community signal → cs.RO primary → cross-lists → keyword-net, newest first), writes `docs/daily/<date>.md` with `<!-- tldr:<id> -->` placeholders, appends the slate to `data/shown.jsonl` (idempotent on re-runs), and regenerates `docs/index.md`.
+Run `python3 pipeline/select.py`, appending `--scores data/scores_today.json` when step 2–3 reported `"scored"`. It orders today's candidates (model-score order with slot `exploit` when scores are given; otherwise the Phase 0 policy: HF community signal → cs.RO primary → cross-lists → keyword-net, newest first), writes `docs/daily/<date>.md` with `<!-- tldr:<id> -->` placeholders, appends the slate to `data/shown.jsonl` (idempotent on re-runs), and regenerates `docs/index.md`.
 
 **Degraded path** (arXiv unreachable, or zero new candidates): `python3 pipeline/select.py --note "<one-line reason>"` writes a short no-digest page instead. Then go straight to step 6 and record `"status": "degraded"`.
 
@@ -54,9 +58,9 @@ Do **not** hand-rank papers or hand-write the data files. Publish the degraded n
 
 | File | One row per | Fields |
 |---|---|---|
-| `data/papers/YYYY-MM.jsonl` | paper, sharded by `first_seen` month | `arxiv_id, version, title, abstract, authors[], categories[], primary_category, published, updated, source ("cs.RO"\|"keyword-net"), cross_listed, first_seen, hf {upvotes, comments}\|null` |
+| `data/papers/YYYY-MM.jsonl` | paper, sharded by `first_seen` month | `arxiv_id, version, title, abstract, authors[], categories[], primary_category, published, updated, source ("cs.RO"\|"keyword-net"\|"seed" — seed rows are ranker training text only, never digest candidates), cross_listed, first_seen, hf {upvotes, comments}\|null` |
 | `data/ratings.jsonl` | ingested rating issue | `arxiv_id, rating (1\|-1), ts, issue, note` |
-| `data/shown.jsonl` | slate slot shown | `date, arxiv_id, slot ("chrono" in Phase 0), rank, score (null in Phase 0)` |
+| `data/shown.jsonl` | slate slot shown | `date, arxiv_id, slot ("chrono" unranked \| "exploit" ranked), rank, score (model probability; null when unranked)` |
 | `data/metrics.jsonl` | eval run (from Phase 2) | see design §7.2 |
 | `data/runlog.jsonl` | routine run | `date, ts, status, new_papers, ratings_ingested, slate, notes` |
 
@@ -64,7 +68,8 @@ Re-ratings are allowed: the same `arxiv_id` may appear in `ratings.jsonl` more t
 
 ## Hard rules
 
-- **Pipeline scripts are the sole ranking authority.** Phase 0's ordering policy lives in `select.py`; from Phase 1 it is `rank.py`'s scores. Claude's editorial freedom is the prose inside tldr markers, nothing structural.
+- **Pipeline scripts are the sole ranking authority.** Phase 0's ordering policy lives in `select.py`; when the ranker is active it is `rank.py`'s scores. Claude's editorial freedom is the prose inside tldr markers, nothing structural.
+- **The activation gate is human-controlled.** `pipeline/ranker_config.json` (`activated`, `min_positives`) changes only through the design §7.1 validation workflow — reproduction check + low-label curve on the public Scholar Inbox dataset — never in a routine run.
 - **Abstracts only.** No summary content from memory, guesses, or other sources.
 - **Never commit external datasets.** The Scholar Inbox ratings dataset (design §7.1) is CC BY-NC-ND: download to `data/eval/` (gitignored) at eval time, never redistribute.
 - **Append-only data.** Never rewrite, reorder, or delete existing rows in `data/` files.
@@ -74,4 +79,4 @@ Re-ratings are allowed: the same `arxiv_id` may appear in `ratings.jsonl` more t
 
 - [docs/design.md](docs/design.md) is the authoritative spec; change behavior there first, code second.
 - Offline smoke test (no network needed): `bash pipeline/smoke_test.sh`
-- Roadmap (design §9): **Phase 0** scaffold (this) → **Phase 1** `rank.py` + `eval.py` (TF-IDF + logistic regression + 5k random negatives, validated on the public Scholar Inbox dataset *before* going live) → **Phase 2** embeddings if the harness proves them, elicitation + explore slots, stats page → **Phase 3** hardening (dead-man switch, drift monitoring).
+- Roadmap (design §9): **Phase 0** scaffold ✓ → **Phase 1** `rank.py` + `eval.py` + `onboarding.py` (code shipped; activation pending the §7.1 validation: `python3 pipeline/eval.py all` in the routine environment, then flip `ranker_config.json` if the reproduction lands near the published numbers and the curve clears the bar) → **Phase 2** embeddings if the harness proves them, elicitation + explore slots, stats page → **Phase 3** hardening (dead-man switch, drift monitoring).

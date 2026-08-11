@@ -1,0 +1,14 @@
+{
+  "_comment": "Phase 1 ranker gate + hyperparameters (design §4, §7.1, §9). 'activated' stays false until eval.py's reproduction check and low-label curve have been run against the public Scholar Inbox dataset; the validation workflow flips it and sets min_positives from the curve. Routine runs must never edit this file.",
+  "activated": false,
+  "min_positives": 20,
+  "C": 0.1,
+  "V": 0.8,
+  "S": 5.0,
+  "random_negatives": 5000,
+  "max_features": 10000,
+  "ngram_max": 2,
+  "min_df": 2,
+  "sublinear_tf": true,
+  "seed": 0
+}

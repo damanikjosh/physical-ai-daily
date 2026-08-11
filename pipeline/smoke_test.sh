@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+TMP2="$(mktemp -d)"
+trap 'rm -rf "$TMP" "$TMP2"' EXIT
 FIXTURES="pipeline/testdata"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -62,5 +63,82 @@ python3 -c 'import sys; assert sum(1 for l in open(sys.argv[1]) if l.strip()) ==
 step "index: lists both days, newest first"
 grep -q 'daily/2026-08-12.md' "$TMP/docs/index.md"
 grep -q 'daily/2026-08-11.md' "$TMP/docs/index.md"
+
+step "rank: inactive with the default (unactivated) production config"
+OUT=$(python3 pipeline/rank.py --repo-root "$TMP" --date 2026-08-11 --config pipeline/ranker_config.json)
+echo "$OUT"
+python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="inactive" and "not activated" in d["reason"], d' "$OUT"
+
+step "rank: trains and scores with an activated test config (fresh repo, 2 ratings + 1 seed)"
+python3 pipeline/ingest.py --repo-root "$TMP2" --date 2026-08-11 --offline-atom "$FIXTURES/sample_atom.xml" >/dev/null
+python3 pipeline/ratings.py --repo-root "$TMP2" --from-file "$FIXTURES/sample_issues.json" >/dev/null
+printf '# seed positives for smoke test (version suffix must be normalized away)\n2608.00004v9\n' > "$TMP2/data/seed_positives.txt"
+OUT=$(python3 pipeline/rank.py --repo-root "$TMP2" --date 2026-08-11 --config "$FIXTURES/test_ranker_config.json")
+echo "$OUT"
+python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="scored" and d["n_pos"]==2 and d["n_explicit_neg"]==1 and d["candidates"]==4, d' "$OUT"
+
+step "select: consumes scores — score ordering, exploit slots, score badges"
+OUT=$(python3 pipeline/select.py --repo-root "$TMP2" --date 2026-08-11 --scores "$TMP2/data/scores_today.json")
+echo "$OUT"
+python3 - "$OUT" "$TMP2" <<'PYEOF'
+import json, sys
+d = json.loads(sys.argv[1]); tmp = sys.argv[2]
+assert d["ordering"] == "ranker", d
+scores = json.load(open(f"{tmp}/data/scores_today.json"))["scores"]
+expected = sorted(scores, key=lambda i: (-scores[i], i))
+assert d["slate"] == expected, (d["slate"], expected)
+rows = [json.loads(l) for l in open(f"{tmp}/data/shown.jsonl") if l.strip()]
+assert all(r["slot"] == "exploit" and r["score"] is not None for r in rows), rows
+PYEOF
+grep -q '\*\*score 0\.' "$TMP2/docs/daily/2026-08-11.md"
+
+step "select: refuses a scores file for the wrong date"
+OUT=$(python3 pipeline/select.py --repo-root "$TMP2" --date 2026-08-12 --scores "$TMP2/data/scores_today.json" || true)
+echo "$OUT"
+python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="error", d' "$OUT"
+
+step "onboarding: stratified page over unrated papers, linked from the index"
+OUT=$(python3 pipeline/onboarding.py --repo-root "$TMP2" --count 10)
+echo "$OUT"
+python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="ok" and d["papers"]==2, d' "$OUT"
+grep -q 'onboarding.md' "$TMP2/docs/index.md"
+grep -q '2608.00002' "$TMP2/docs/onboarding.md"
+
+step "eval: protocol mechanics on a synthetic mini-dataset (no network)"
+python3 - "$TMP2" <<'PYEOF'
+import csv, json, os, sys
+tmp = sys.argv[1]
+ds = f"{tmp}/data/eval/scholar_inbox_datasets/data"
+os.makedirs(ds, exist_ok=True)
+robot = "robot manipulation grasping policy gripper arm learning control dexterous"
+nlp = "language translation parsing grammar corpus token syntax semantics discourse"
+ids = [f"3001.{i:05d}" for i in range(1, 41)]
+with open(f"{tmp}/data/eval/abstracts.jsonl", "w") as f:
+    for i, pid in enumerate(ids):
+        pool = robot if i % 2 == 0 else nlp
+        f.write(json.dumps({"arxiv_id": pid, "title": f"paper {i} {pool.split()[i % 5]}",
+                            "abstract": f"{pool} study number {i}"}) + "\n")
+with open(f"{ds}/rated_papers.csv", "w", newline="") as f:
+    w = csv.writer(f); w.writerow(["arxiv_id", "user_id", "rating", "time"])
+    for u in range(4):
+        day = 1
+        for i, pid in enumerate(ids):
+            if (i + u) % 3 == 0:
+                rating = 1 if i % 2 == 0 else -1
+                w.writerow([pid, f"u{u}", rating, f"2023-01-{day:02d} 00:00:00"]); day += 1
+PYEOF
+OUT=$(python3 pipeline/eval.py reproduce --repo-root "$TMP2" --skip-harvest --users 4 --min-pos 3 --min-neg 2 --loo-per-user 2 --random-negatives 5 --negative-pool 10 --variants tfidf --config "$FIXTURES/test_ranker_config.json")
+echo "$OUT" | tail -12
+python3 - "$OUT" "$TMP2" <<'PYEOF'
+import json, sys
+d = json.loads(sys.argv[1])
+# AUC is the meaningful check at toy scale: the two vocab pools must separate
+# perfectly. nDCG/F1 are pool- and threshold-dependent here (half the random
+# negatives share the positive vocabulary), so only sanity-check them.
+r = d["reproduce/tfidf"]
+assert r["n_loo"] > 0 and r["AUC"] > 90 and r["hit@10"] > 0, r
+rows = [json.loads(l) for l in open(f"{sys.argv[2]}/data/metrics.jsonl") if l.strip()]
+assert any(x["kind"] == "offline-eval" for x in rows), rows
+PYEOF
 
 printf '\nPASS: all smoke checks green\n'
