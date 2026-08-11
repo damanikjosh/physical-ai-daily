@@ -1,0 +1,3 @@
+# Seed positives (docs/design.md §6): one arXiv ID per line, e.g. 2508.01234
+# Paste your own papers plus 15-30 papers you already know you love.
+# Lines starting with # are ignored. Consumed by pipeline/rank.py from Phase 1.

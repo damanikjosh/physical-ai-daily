@@ -1,0 +1,7 @@
+title: Physical AI Daily
+description: A personal daily digest of physical-AI papers — ranked by one reader's ratings, written by a scheduled Claude session.
+theme: jekyll-theme-primer
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true

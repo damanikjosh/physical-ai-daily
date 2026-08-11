@@ -1,0 +1,7 @@
+# The Phase 0 pipeline (ingest/ratings/select) is stdlib-only on purpose.
+# These are the Phase 1 ranker dependencies (rank.py / eval.py), installed
+# ahead of time so the cloud environment's cached setup snapshot is already
+# warm when the ranker lands (docs/design.md §2.2, §4).
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
