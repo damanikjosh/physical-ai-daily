@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/">
+  <title>ArXiv Query: sample fixture for offline smoke tests</title>
+  <id>http://arxiv.org/api/sample</id>
+  <updated>2026-08-10T00:00:00-04:00</updated>
+  <opensearch:totalResults>4</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2608.00001v1</id>
+    <updated>2026-08-08T17:40:00Z</updated>
+    <published>2026-08-08T17:40:00Z</published>
+    <title>Whole-Body Dexterous Manipulation with a
+  Torque-Controlled Humanoid</title>
+    <summary>We present a whole-body controller that lets a torque-controlled humanoid
+  perform dexterous bimanual manipulation. Trained in simulation and transferred
+  zero-shot, the policy achieves a 71% success rate across 12 household tasks.</summary>
+    <author><name>Ada Lovelace</name></author>
+    <author><name>Grace Hopper</name></author>
+    <author><name>Mary Jackson</name></author>
+    <author><name>Katherine Johnson</name></author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.00002v1</id>
+    <updated>2026-08-08T16:10:00Z</updated>
+    <published>2026-08-08T16:10:00Z</published>
+    <title>Sim-to-Real Gap Analysis for Quadruped Locomotion Policies</title>
+    <summary>A systematic study of which simulator parameters matter for quadruped
+  locomotion transfer, with an actuator-latency model that halves the observed
+  performance gap on hardware.</summary>
+    <author><name>Ichiro Tanaka</name></author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.00003v2</id>
+    <updated>2026-08-09T02:00:00Z</updated>
+    <published>2026-08-07T09:00:00Z</published>
+    <title>A Vision-Language-Action Model for Open-Vocabulary Kitchen Tasks</title>
+    <summary>We scale a vision-language-action model to open-vocabulary kitchen
+  manipulation, showing that co-training on web video improves generalization to
+  unseen utensils by 18 points.</summary>
+    <author><name>Wei Chen</name></author>
+    <author><name>Fatima Al-Sayed</name></author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2608.00004v1</id>
+    <updated>2026-08-08T11:00:00Z</updated>
+    <published>2026-08-08T11:00:00Z</published>
+    <title>Teleoperation at Scale: Lessons from a 500-Robot Deployment</title>
+    <summary>An experience report from operating a fleet of 500 teleoperated mobile
+  manipulators, quantifying operator multiplexing limits and intervention
+  latencies over eleven months.</summary>
+    <author><name>Priya Natarajan</name></author>
+    <arxiv:primary_category xmlns:arxiv="http://arxiv.org/schemas/atom" term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.RO" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>

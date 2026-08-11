@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Offline-eval workspace. The Scholar Inbox ratings dataset is CC BY-NC-ND:
+# downloaded here at eval time, never committed (docs/design.md §7.1).
+data/eval/

@@ -1,0 +1,75 @@
+# CLAUDE.md — Physical AI Daily
+
+Personal daily digest of physical-AI papers: a scheduled Claude session ingests new arXiv papers, a deterministic Python pipeline orders them, Claude writes the digest prose, GitHub Pages serves it, and 👍/👎 ratings flow back in as GitHub issues.
+
+**The keystone rule: scripts rank, Claude explains.** Pipeline output is final. Never reorder, add, or remove slate papers; never adjust scores; never fabricate paper content — every summary sentence must be grounded in the fetched abstract. All algorithm decisions and their rationale live in [docs/design.md](docs/design.md); this file is the operational runbook.
+
+## Daily routine procedure
+
+Runbook for the scheduled routine run (weekdays 11:00 KST). Work through the steps in order; all dates are Asia/Seoul (the scripts default to today-in-KST).
+
+### 0. Ingest ratings
+
+1. List this repo's **open issues** with your GitHub tools and write the raw JSON list to a temp file, e.g. `/tmp/issues.json`. (Raw `api.github.com` calls are intercepted by the session proxy in cloud sessions — the file handoff is the supported path. The script accepts a list of issue objects, a `{"issues": [...]}` dict, or a single issue object.)
+2. Run `python3 pipeline/ratings.py --from-file /tmp/issues.json` and read its JSON summary.
+3. For each issue number in `ingested`: close the issue with a one-line confirmation comment, e.g. *"Recorded 👍 for 2508.01234 — it feeds tomorrow's model. Thanks!"*
+4. For each entry in `not_rating_format`: leave it **open**; comment once (skip if a previous run already commented) asking for the exact title format `rate: <arxiv_id> = up` or `= down`.
+5. `ignored` counts ordinary issues (bugs, questions). Never close or comment on those as part of this step.
+
+### 1. Ingest papers
+
+Run `python3 pipeline/ingest.py` (defaults: today KST, 4-day submission lookback, Hugging Face enrichment best-effort). Dedupe against `data/papers/` means missed days heal automatically.
+
+- Exit code 2 / `"status": "arxiv_unreachable"` → wait a few minutes, retry once. Still down → **degraded path** in step 4.
+- `"new": 0` is normal after weekends/holidays (arXiv announces Sun–Thu ET) → degraded path with a matching note.
+
+### 2–3. Featurize + rank (Phase 1+ — not yet active)
+
+Phase 0 ships no ranker. When `pipeline/rank.py` lands (Phase 1), it runs here, between ingest and select. Until then, skip.
+
+### 4. Assemble the slate + digest skeleton
+
+Run `python3 pipeline/select.py`. It orders today's candidates (Phase 0 policy: HF community signal → cs.RO primary → cross-lists → keyword-net, newest first), writes `docs/daily/<date>.md` with `<!-- tldr:<id> -->` placeholders, appends the slate to `data/shown.jsonl` (idempotent on re-runs), and regenerates `docs/index.md`.
+
+**Degraded path** (arXiv unreachable, or zero new candidates): `python3 pipeline/select.py --note "<one-line reason>"` writes a short no-digest page instead. Then go straight to step 6 and record `"status": "degraded"`.
+
+### 5. Write the digest prose
+
+Edit `docs/daily/<date>.md`: replace the placeholder line between each `<!-- tldr:<id> -->` … `<!-- /tldr:<id> -->` pair with 1–3 sentences — what the paper does, and why it matters for physical AI. Source material is the paper's `abstract` field in `data/papers/<YYYY-MM>.jsonl`, nothing else. If an abstract is vague, report what it *claims*; never invent results, numbers, venues, or affiliations. Touch nothing outside the tldr markers.
+
+### 6. Log, commit, push
+
+1. Append one line to `data/runlog.jsonl`:
+   `{"date": "...", "ts": "...", "status": "ok"|"degraded", "new_papers": N, "ratings_ingested": [...], "slate": [...], "notes": "..."}`
+2. Commit everything as `Daily digest <date>` and push to `main`.
+3. Success = the new `docs/daily/` page is on `main` and every `ingested` rating issue is closed.
+
+### If the pipeline itself crashes
+
+Do **not** hand-rank papers or hand-write the data files. Publish the degraded no-digest page, put the traceback in the runlog `notes`, and open an issue titled `pipeline failure <date>` containing the traceback — unless an open one from a previous day already exists, in which case add a comment there instead.
+
+## Data schemas (JSONL, append-only)
+
+| File | One row per | Fields |
+|---|---|---|
+| `data/papers/YYYY-MM.jsonl` | paper, sharded by `first_seen` month | `arxiv_id, version, title, abstract, authors[], categories[], primary_category, published, updated, source ("cs.RO"\|"keyword-net"), cross_listed, first_seen, hf {upvotes, comments}\|null` |
+| `data/ratings.jsonl` | ingested rating issue | `arxiv_id, rating (1\|-1), ts, issue, note` |
+| `data/shown.jsonl` | slate slot shown | `date, arxiv_id, slot ("chrono" in Phase 0), rank, score (null in Phase 0)` |
+| `data/metrics.jsonl` | eval run (from Phase 2) | see design §7.2 |
+| `data/runlog.jsonl` | routine run | `date, ts, status, new_papers, ratings_ingested, slate, notes` |
+
+Re-ratings are allowed: the same `arxiv_id` may appear in `ratings.jsonl` more than once; consumers take the latest row per id by `ts`.
+
+## Hard rules
+
+- **Pipeline scripts are the sole ranking authority.** Phase 0's ordering policy lives in `select.py`; from Phase 1 it is `rank.py`'s scores. Claude's editorial freedom is the prose inside tldr markers, nothing structural.
+- **Abstracts only.** No summary content from memory, guesses, or other sources.
+- **Never commit external datasets.** The Scholar Inbox ratings dataset (design §7.1) is CC BY-NC-ND: download to `data/eval/` (gitignored) at eval time, never redistribute.
+- **Append-only data.** Never rewrite, reorder, or delete existing rows in `data/` files.
+- Routine runs push directly to `main` (design §2.3). Interactive sessions instead follow their session's branch instructions.
+
+## For interactive sessions
+
+- [docs/design.md](docs/design.md) is the authoritative spec; change behavior there first, code second.
+- Offline smoke test (no network needed): `bash pipeline/smoke_test.sh`
+- Roadmap (design §9): **Phase 0** scaffold (this) → **Phase 1** `rank.py` + `eval.py` (TF-IDF + logistic regression + 5k random negatives, validated on the public Scholar Inbox dataset *before* going live) → **Phase 2** embeddings if the harness proves them, elicitation + explore slots, stats page → **Phase 3** hardening (dead-man switch, drift monitoring).

@@ -1,0 +1,50 @@
+[
+  {
+    "number": 101,
+    "title": "rate: 2608.00001 = up",
+    "body": "The zero-shot transfer numbers look strong; compare against our WBC stack.",
+    "state": "open",
+    "created_at": "2026-08-11T01:12:00Z",
+    "labels": [{"name": "rating"}]
+  },
+  {
+    "number": 102,
+    "title": "RATE: 2608.00003v2 = Down",
+    "body": "",
+    "state": "open",
+    "created_at": "2026-08-11T01:13:00Z",
+    "labels": []
+  },
+  {
+    "number": 103,
+    "title": "rate: not-an-id = up",
+    "body": "typo test",
+    "state": "open",
+    "created_at": "2026-08-11T01:14:00Z",
+    "labels": [{"name": "rating"}]
+  },
+  {
+    "number": 104,
+    "title": "Broken link on the stats page",
+    "body": "An ordinary issue that must be ignored by the ratings parser.",
+    "state": "open",
+    "created_at": "2026-08-11T01:15:00Z",
+    "labels": []
+  },
+  {
+    "number": 105,
+    "title": "rate: 2608.00002 = up",
+    "body": "",
+    "state": "closed",
+    "created_at": "2026-08-10T09:00:00Z",
+    "labels": [{"name": "rating"}]
+  },
+  {
+    "number": 106,
+    "title": "rate: 2608.00004 = up",
+    "body": "PR-shaped item, must be ignored.",
+    "state": "open",
+    "created_at": "2026-08-11T01:16:00Z",
+    "pull_request": {"url": "https://api.github.com/repos/x/y/pulls/106"}
+  }
+]
