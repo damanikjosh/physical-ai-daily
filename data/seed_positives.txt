@@ -1,3 +1,21 @@
 # Seed positives (docs/design.md §6): one arXiv ID per line, e.g. 2508.01234
 # Paste your own papers plus 15-30 papers you already know you love.
 # Lines starting with # are ignored. Consumed by pipeline/rank.py from Phase 1.
+2501.09747
+2303.04137
+2304.13705
+2102.03861
+2607.08639
+2607.06403
+2607.02642
+2606.00998
+2412.01791
+2507.13097
+2506.09985
+2606.21372
+2602.15397
+2601.17237
+2601.17895
+2505.21851
+2606.17256
+2603.12480v1
