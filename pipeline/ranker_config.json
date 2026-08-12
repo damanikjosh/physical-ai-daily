@@ -1,7 +1,7 @@
 {
-  "_comment": "Phase 1 ranker gate + hyperparameters (design §4, §7.1, §9). 'activated' stays false until eval.py's reproduction check and low-label curve have been run against the public Scholar Inbox dataset; the validation workflow flips it and sets min_positives from the curve. Routine runs must never edit this file.",
-  "activated": false,
-  "min_positives": 20,
+  "_comment": "Phase 1 ranker gate + hyperparameters (design §4, §7.1, §9). Activated 2026-08-11 by owner decision, closing the §7.1 validation workflow: three pre-registered harness iterations on the public Scholar Inbox dataset (full record in PR #11; final metrics in data/metrics.jsonl) — ordering check passed 3/3, final run landed nDCG −4.9 and AUC −4.9 inside tolerance, and the low-label curve's best-sampled point (n=135) set min_positives=40. The ranker stays dormant until the labeled positives reach min_positives. Routine runs must never edit this file.",
+  "activated": true,
+  "min_positives": 40,
   "C": 0.1,
   "V": 0.8,
   "S": 5.0,

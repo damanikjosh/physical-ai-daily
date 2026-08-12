@@ -64,10 +64,10 @@ step "index: lists both days, newest first"
 grep -q 'daily/2026-08-12.md' "$TMP/docs/index.md"
 grep -q 'daily/2026-08-11.md' "$TMP/docs/index.md"
 
-step "rank: inactive with the default (unactivated) production config"
+step "rank: production config is activated but dormant below min_positives (cold start)"
 OUT=$(python3 pipeline/rank.py --repo-root "$TMP" --date 2026-08-11 --config pipeline/ranker_config.json)
 echo "$OUT"
-python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="inactive" and "not activated" in d["reason"], d' "$OUT"
+python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["status"]=="inactive" and "cold start" in d["reason"] and d["min_positives"]==40, d' "$OUT"
 
 step "rank: trains and scores with an activated test config (fresh repo, 2 ratings + 1 seed)"
 python3 pipeline/ingest.py --repo-root "$TMP2" --date 2026-08-11 --offline-atom "$FIXTURES/sample_atom.xml" >/dev/null
