@@ -204,6 +204,10 @@ def main():
                     help="parse these Atom files instead of querying arXiv (tests); skips the date cutoff")
     ap.add_argument("--no-hf", action="store_true", help="skip Hugging Face enrichment")
     ap.add_argument("--max-pages", type=int, default=6, help="safety cap on result pages per query")
+    ap.add_argument("--ids-file", type=Path,
+                    help="ingest these specific arXiv ids (one per line, # comments ok) as source=\"seed\" "
+                         "instead of querying the candidate stream — used to fetch seed-positive texts "
+                         "for the ranker; seed papers never appear as digest candidates")
     args = ap.parse_args()
 
     date = args.date or datetime.now(TZ).strftime("%Y-%m-%d")
@@ -213,6 +217,35 @@ def main():
     papers_dir = args.repo_root / "data" / "papers"
     papers_dir.mkdir(parents=True, exist_ok=True)
     seen = load_seen_ids(papers_dir)
+
+    if args.ids_file:
+        wanted = [re.sub(r"v\d+$", "", ln.strip()) for ln in args.ids_file.read_text().splitlines()
+                  if ln.strip() and not ln.strip().startswith("#")]
+        todo = [pid for pid in wanted if pid not in seen]
+        fetched = []
+        try:
+            for i in range(0, len(todo), 100):
+                if i:
+                    time.sleep(REQUEST_GAP_S)
+                batch = todo[i:i + 100]
+                fetched.extend(parse_atom(http_get(
+                    f"{ARXIV_API}?id_list={','.join(batch)}&max_results={len(batch)}")))
+        except RuntimeError as e:
+            print(f"[ingest] arXiv unreachable: {e}", file=sys.stderr)
+            print(json.dumps({"date": date, "status": "arxiv_unreachable", "new": 0}))
+            return 2
+        shard = papers_dir / f"{date[:7]}.jsonl"
+        with shard.open("a") as f:
+            for p in fetched:
+                if p["arxiv_id"] in seen:
+                    continue
+                p.update({"source": "seed", "cross_listed": False, "first_seen": date, "hf": None})
+                f.write(json.dumps(p, ensure_ascii=False) + "\n")
+                seen.add(p["arxiv_id"])
+        print(json.dumps({"date": date, "status": "ok", "mode": "seed",
+                          "requested": len(wanted), "new": len(fetched),
+                          "not_found": len(todo) - len(fetched)}))
+        return 0
 
     if args.offline_atom:
         fetched = []

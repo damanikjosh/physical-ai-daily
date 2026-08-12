@@ -61,7 +61,7 @@ def load_candidates(repo_root, date):
                 line = line.strip()
                 if line:
                     p = json.loads(line)
-                    if p.get("first_seen") == date:
+                    if p.get("first_seen") == date and p.get("source") != "seed":
                         papers.append(p)
     return papers
 
@@ -86,15 +86,16 @@ def author_line(authors):
     return f"{shown}, et al." if len(authors) > MAX_AUTHORS else shown
 
 
-def paper_block(p, rank):
+def paper_block(p, rank, score=None):
     pid = p["arxiv_id"]
     cats = f"`{p.get('primary_category', '?')}`" + (" (cross-listed to `cs.RO`)" if p.get("cross_listed") else "")
     hf = p.get("hf") or {}
     hf_badge = f" · 🤗 {hf['upvotes']} upvotes" if hf.get("upvotes") is not None else ""
+    score_badge = f" · **score {score:.2f}**" if score is not None else ""
     lines = [
         f"## {rank}. {p['title']}",
         "",
-        f"{author_line(p.get('authors'))} · [arXiv:{pid}](https://arxiv.org/abs/{pid}) · {cats}{hf_badge}",
+        f"{author_line(p.get('authors'))} · [arXiv:{pid}](https://arxiv.org/abs/{pid}) · {cats}{hf_badge}{score_badge}",
         "",
         f"<!-- tldr:{pid} -->",
         PENDING,
@@ -106,23 +107,30 @@ def paper_block(p, rank):
     return "\n".join(lines)
 
 
-def tail_item(p):
+def tail_item(p, score=None):
     pid = p["arxiv_id"]
-    return (f"- [{p['title']}](https://arxiv.org/abs/{pid}) — `{p.get('primary_category', '?')}` · "
+    score_txt = f"score {score:.2f} · " if score is not None else ""
+    return (f"- [{p['title']}](https://arxiv.org/abs/{pid}) — `{p.get('primary_category', '?')}` · {score_txt}"
             f"[👍]({rating_link(pid, 'up')}) / [👎]({rating_link(pid, 'down')})")
 
 
-def digest_page(date, slate, tail, counts):
+def digest_page(date, slate, tail, counts, scores=None):
     weekday = datetime.strptime(date, "%Y-%m-%d").strftime("%A")
+    if scores is None:
+        ordering_note = "Ordering is Phase 0 (community signal + chronology) — personal ranking activates in Phase 1."
+    else:
+        ordering_note = ("Ordered by the personal ranker (Phase 1) — the score is the model's probability "
+                         "you'd 👍 the paper, trained on your ratings to date.")
     head = [
         f"# Physical AI Daily — {date} ({weekday})",
         "",
         f"*{counts['total']} new candidates: {counts.get('cs.RO', 0)} from `cs.RO`, "
         f"{counts.get('cs.RO-cross', 0)} cross-listed, {counts.get('keyword-net', 0)} via the keyword net. "
-        "Ordering is Phase 0 (community signal + chronology) — personal ranking activates in Phase 1.*",
+        f"{ordering_note}*",
         "",
     ]
-    body = [paper_block(p, i + 1) for i, p in enumerate(slate)]
+    sc = (scores or {}).get
+    body = [paper_block(p, i + 1, sc(p["arxiv_id"]) if scores else None) for i, p in enumerate(slate)]
     parts = head + body
     if tail:
         noun = "paper" if len(tail) == 1 else "papers"
@@ -131,7 +139,7 @@ def digest_page(date, slate, tail, counts):
             '<details markdown="1">',
             f"<summary>Everything else today ({len(tail)} {noun})</summary>",
             "",
-            *[tail_item(p) for p in tail],
+            *[tail_item(p, sc(p["arxiv_id"]) if scores else None) for p in tail],
             "",
             "</details>",
             "",
@@ -189,10 +197,16 @@ def rebuild_index(repo_root):
         "The next morning's run folds open rating issues into the training data and closes them.",
         "",
     ]
+    if (repo_root / "docs" / "onboarding.md").exists():
+        lines += [
+            "Want a useful model sooner? Rate the **[onboarding batch](onboarding.md)** — "
+            "~40 papers stratified across the stream, ten minutes of thumbing for months of head start.",
+            "",
+        ]
     (repo_root / "docs" / "index.md").write_text("\n".join(lines))
 
 
-def append_shown(repo_root, date, slate):
+def append_shown(repo_root, date, slate, scores=None):
     shown_path = repo_root / "data" / "shown.jsonl"
     shown_path.parent.mkdir(parents=True, exist_ok=True)
     existing = set()
@@ -204,13 +218,15 @@ def append_shown(repo_root, date, slate):
                     row = json.loads(line)
                     existing.add((row.get("date"), row.get("arxiv_id")))
     added = 0
+    slot = "exploit" if scores else "chrono"
     with shown_path.open("a") as f:
         for i, p in enumerate(slate):
             key = (date, p["arxiv_id"])
             if key in existing:
                 continue
-            f.write(json.dumps({"date": date, "arxiv_id": p["arxiv_id"], "slot": "chrono",
-                                "rank": i + 1, "score": None}) + "\n")
+            f.write(json.dumps({"date": date, "arxiv_id": p["arxiv_id"], "slot": slot,
+                                "rank": i + 1,
+                                "score": scores.get(p["arxiv_id"]) if scores else None}) + "\n")
             added += 1
     return added
 
@@ -222,6 +238,9 @@ def main():
     ap.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--note", help="explanation used on the no-digest page when there are zero candidates")
     ap.add_argument("--rebuild-index", action="store_true", help="only regenerate docs/index.md and exit")
+    ap.add_argument("--scores", type=Path,
+                    help="scores file written by rank.py (data/scores_today.json); when given, the slate "
+                         "is ordered by model score (slot \"exploit\") instead of the Phase 0 policy")
     args = ap.parse_args()
 
     if args.rebuild_index:
@@ -234,7 +253,21 @@ def main():
     daily_dir.mkdir(parents=True, exist_ok=True)
     page_path = daily_dir / f"{date}.md"
 
-    candidates = sorted(load_candidates(args.repo_root, date), key=sort_key)
+    scores = None
+    if args.scores:
+        payload = json.loads(args.scores.read_text())
+        if payload.get("date") != date or payload.get("status") != "scored":
+            print(json.dumps({"status": "error",
+                              "reason": f"scores file is for {payload.get('date')!r} "
+                                        f"(status {payload.get('status')!r}), digest date is {date}"}))
+            return 3
+        scores = payload["scores"]
+
+    candidates = load_candidates(args.repo_root, date)
+    if scores is not None:
+        candidates.sort(key=lambda p: (-scores.get(p["arxiv_id"], -1.0), p["arxiv_id"]))
+    else:
+        candidates.sort(key=sort_key)
     if not candidates:
         note = args.note or ("arXiv had no new candidates in the window (weekend/holiday, or an upstream gap — "
                              "see data/runlog.jsonl).")
@@ -249,13 +282,14 @@ def main():
         key = "cs.RO-cross" if p.get("cross_listed") else p.get("source", "?")
         counts[key] = counts.get(key, 0) + 1
 
-    page_path.write_text(digest_page(date, slate, tail, counts))
-    logged = append_shown(args.repo_root, date, slate)
+    page_path.write_text(digest_page(date, slate, tail, counts, scores))
+    logged = append_shown(args.repo_root, date, slate, scores)
     rebuild_index(args.repo_root)
 
     print(json.dumps({
         "status": "ok",
         "date": date,
+        "ordering": "ranker" if scores is not None else "chrono",
         "slate": [p["arxiv_id"] for p in slate],
         "tail_count": len(tail),
         "shown_logged": logged,

@@ -1,0 +1,14 @@
+{
+  "_comment": "Smoke-test-only config: activated, tiny thresholds, minimal features so the 4-paper fixture corpus trains. Never used in production.",
+  "activated": true,
+  "min_positives": 2,
+  "C": 0.1,
+  "V": 0.8,
+  "S": 5.0,
+  "random_negatives": 3,
+  "max_features": 500,
+  "ngram_max": 1,
+  "min_df": 1,
+  "sublinear_tf": true,
+  "seed": 0
+}

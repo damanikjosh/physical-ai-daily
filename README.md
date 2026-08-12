@@ -15,12 +15,14 @@ The whole loop, with zero servers:
 
 Design rationale, literature review, and every algorithmic decision (with citations): **[docs/design.md](docs/design.md)**.
 
-## Status — Phase 0 (scaffold)
+## Status
 
-- [x] Pipeline: `ingest.py` / `ratings.py` / `select.py`, stdlib-only, offline-tested (`bash pipeline/smoke_test.sh`)
-- [x] Digest skeleton + rating capture, live from the first run
-- [ ] One-time setup (below)
-- [ ] Phase 1: personal ranker (`rank.py` + `eval.py`), validated on the public Scholar Inbox dataset before going live
+- [x] **Phase 0** — pipeline (`ingest` / `ratings` / `select`), digest + rating capture, offline smoke test (`bash pipeline/smoke_test.sh`)
+- [x] Routine live: weekdays 11:00 KST, publishing straight to `main`
+- [x] **Phase 1 code** — `rank.py` (per-user logistic regression over TF-IDF-10k, 5k random negatives, C/V/S-weighted BCE), `eval.py` (Scholar Inbox reproduction + low-label activation curve), `onboarding.py` (stratified cold-start batch)
+- [x] **Phase 1 activation** — §7.1 validation complete (three pre-registered harness runs against the 774k-rating Scholar Inbox dataset; full record on PR #11, final metrics in `data/metrics.jsonl`): ordering check passed 3/3, final run put nDCG (−4.9) and AUC (−4.9) inside tolerance, and the owner approved activation with `min_positives: 40` from the curve's best-sampled point (AUC 70.5, n=135). The ranker stays dormant until 40 positives are banked, then digests switch to model-score order automatically.
+- [ ] **Onboarding batch** — `python3 pipeline/ingest.py --days 90 --no-hf && python3 pipeline/onboarding.py`, then rate the generated page (~40 papers, ten minutes)
+- [ ] **Phase 2** — embeddings only if the harness proves them; elicit + explore slots; stats page
 
 ## One-time setup (repo owner)
 
