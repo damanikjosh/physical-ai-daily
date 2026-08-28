@@ -20,7 +20,7 @@ Runbook for the scheduled routine run (weekdays 11:00 KST). Work through the ste
 
 Run `python3 pipeline/ingest.py` (defaults: today KST, 4-day submission lookback, Hugging Face enrichment best-effort). Dedupe against `data/papers/` means missed days heal automatically.
 
-- Exit code 2 / `"status": "arxiv_unreachable"` → wait a few minutes, retry once. Still down → **degraded path** in step 4.
+- Exit code 2 / `"status": "arxiv_unreachable"` → `ingest.py` already retries 429s internally with escalating backoff (up to ~5 min per request, honoring `Retry-After`), so this means arXiv stayed down through that. Wait a few minutes, retry — up to two more times total. Still down after three attempts → **degraded path** in step 4.
 - `"new": 0` is normal after weekends/holidays (arXiv announces Sun–Thu ET) → degraded path with a matching note.
 
 ### 2–3. Rank
