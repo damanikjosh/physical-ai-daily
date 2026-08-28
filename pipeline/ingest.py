@@ -73,7 +73,11 @@ def clean(text):
     return _WS.sub(" ", (text or "").strip())
 
 
-def http_get(url, timeout=30, retries=3):
+RATE_LIMIT_BACKOFF_S = [15, 30, 60, 120]  # escalating waits for HTTP 429, longest last
+RATE_LIMIT_MAX_WAIT_S = 300  # cap for a server-supplied Retry-After
+
+
+def http_get(url, timeout=30, retries=5):
     ctx = ssl.create_default_context()  # honors SSL_CERT_FILE for proxied environments
     last_err = None
     for attempt in range(retries):
@@ -81,6 +85,18 @@ def http_get(url, timeout=30, retries=3):
             req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
             with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
                 return resp.read()
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if attempt < retries - 1:
+                if e.code == 429:
+                    retry_after = e.headers.get("Retry-After") if e.headers else None
+                    try:
+                        wait = min(float(retry_after), RATE_LIMIT_MAX_WAIT_S)
+                    except (TypeError, ValueError):
+                        wait = RATE_LIMIT_BACKOFF_S[min(attempt, len(RATE_LIMIT_BACKOFF_S) - 1)]
+                    time.sleep(wait)
+                else:
+                    time.sleep(5 * (attempt + 1))
         except Exception as e:  # noqa: BLE001 — retry any transport failure
             last_err = e
             if attempt < retries - 1:
