@@ -2,10 +2,11 @@
 
 A personal daily digest of physical-AI papers — robotics, embodied AI, manipulation, locomotion, sim-to-real, world models, VLA — ranked by one reader's ratings and written by a scheduled autonomous Claude session. [Design & architecture](design.md) · [stats](stats.md) · [repo](https://github.com/damanikjosh/physical-ai-daily)
 
-**Latest digest → [2026-09-30](daily/2026-09-30.md)**
+**Latest digest → [2026-10-01](daily/2026-10-01.md)**
 
 ## Archive
 
+- [2026-10-01](daily/2026-10-01.md)
 - [2026-09-30](daily/2026-09-30.md)
 - [2026-09-29](daily/2026-09-29.md)
 - [2026-09-28](daily/2026-09-28.md)
