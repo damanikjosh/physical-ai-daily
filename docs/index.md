@@ -1,6 +1,8 @@
 # Physical AI Daily
 
-A personal daily digest of physical-AI papers — robotics, embodied AI, manipulation, locomotion, sim-to-real, world models, VLA — ranked by one reader's ratings and written by a scheduled autonomous Claude session. [Design & architecture](design.md) · [stats](stats.md) · [repo](https://github.com/damanikjosh/physical-ai-daily)
+A personal daily digest of physical-AI papers — robotics, embodied AI, manipulation, locomotion, sim-to-real, world models, VLA — ranked by one reader's ratings and written by a scheduled autonomous Claude session. [Papers by field](categories.md) · [Search](search.md) · [Design & architecture](design.md) · [stats](stats.md) · [repo](https://github.com/damanikjosh/physical-ai-daily)
+
+<form action="search.html"><input type="search" name="q" placeholder="Search all 5,568 papers" aria-label="Search all papers" size="40"> <button type="submit">Search</button></form>
 
 **Latest digest → [2026-10-27](daily/2026-10-27.md)**
 
