@@ -42,7 +42,7 @@ flowchart TB
         R1["1· Ingest papers:\narXiv API (cs.RO + keyword nets)\n→ data/papers/YYYY-MM.jsonl"]
         R2["2· Featurize:\npipeline/embed.py\n(Phase 1 TF-IDF → Phase 2 GTE+PCA-256)"]
         R3["3· Train + score:\npipeline/rank.py\nlogistic regression, retrained from scratch"]
-        R4["4· Assemble slate:\npipeline/select.py\ntop-K + active-learning slot + explore slot"]
+        R4["4· Assemble slate:\npipeline/select.py\ntop-K + active-learning slot + explore slot\n+ field tags, search index"]
         R5["5· Write digest:\nClaude reads slate + abstracts,\nwrites docs/daily/YYYY-MM-DD.md"]
         R6["6· Commit + push to main"]
         R0 --> R1 --> R2 --> R3 --> R4 --> R5 --> R6
@@ -96,7 +96,7 @@ Two push-permission facts from the docs that this design depends on: routines ma
 
 The prompt stays short and points at a versioned runbook, because cloud sessions automatically load the cloned repo's `CLAUDE.md`. The fat instructions live in the repo where they're diffable; the prompt carries the directive and the success criteria:
 
-> Run the Physical AI Daily update per CLAUDE.md. In order: (0) ingest rating issues, (1) ingest new arXiv papers, (2–4) run the ranking pipeline scripts and treat their output as final — do not reorder papers, (5) write the daily digest page, (6) commit and push to main. Success = a new `docs/daily/` page is live on main and all rating issues are closed. If arXiv has no new announcement or is unreachable, publish a short no-update note instead of failing, and record the reason in `data/runlog.jsonl`. Never fabricate paper content: every summary must come from the fetched abstract.
+> Run the Physical AI Daily update per CLAUDE.md. In order: (0) ingest rating issues, (1) ingest new arXiv papers, (2–4) run the ranking pipeline scripts and treat their output as final — do not reorder papers, (5) write the daily digest page, then run `python3 pipeline/select.py --rebuild-index` so the field and search pages pick up the new TL;DRs, (6) commit as "Daily digest &lt;date&gt;" using the git author identity given in CLAUDE.md step 6, and push directly to main. The publishing target is main, not a session branch: you have explicit permission to push to main, and this instruction overrides any claude/-prefixed working-branch assignment in your session configuration — it is exactly the "explicit permission" that configuration asks for. Do not leave the digest on a side branch; do not open a pull request. Only if the platform actually rejects the push to main: push your session branch, open a PR titled "Daily digest &lt;date&gt;", and record the rejection in data/runlog.jsonl. Success = the new docs/daily/ page is live on main and all rating issues are closed. If arXiv has no new announcement or is unreachable, publish a short no-update note instead of failing and record the reason in data/runlog.jsonl. Never fabricate paper content: every summary must come from the fetched abstract.
 
 `CLAUDE.md` (Phase 0 deliverable) expands each step: exact script invocations, JSONL schemas, digest page template, edge-case policy (arXiv maintenance windows, empty days, malformed rating issues), and the rule that pipeline scripts are the sole ranking authority.
 
@@ -121,8 +121,11 @@ physical-ai-daily/
 ├── CLAUDE.md                     # the routine's runbook (versioned, diffable)
 ├── requirements.txt
 ├── docs/                         # GitHub Pages root (Jekyll, build-from-branch)
-│   ├── index.md                  # latest digest + archive navigation
+│   ├── index.md                  # search box, latest digest + archive navigation
 │   ├── daily/2026-08-11.md       # one page per announcement day
+│   ├── categories.md             # §2.7: every paper, one section per field (generated)
+│   ├── search.md                 # §2.7: client-side search page (plain HTML + script)
+│   ├── search.json               # §2.7: what search.md searches (generated)
 │   ├── stats.md                  # §7: eval metrics, topic-entropy tracking
 │   └── design.md                 # this document
 ├── data/
@@ -137,11 +140,42 @@ physical-ai-daily/
     ├── embed.py                  # TF-IDF (Phase 1) / GTE+PCA (Phase 2)
     ├── rank.py                   # train LR on ratings + negatives; score candidates
     ├── select.py                 # slate assembly: top-K, active slot, explore slot, re-rank
+    ├── categorize.py             # §2.7: field tags from keyword rules
     ├── ratings.py                # parse rating issues → ratings.jsonl
     └── eval.py                   # time-split replay, nDCG/AUC, topic entropy
 ```
 
 `shown.jsonl` is easy to overlook and load-bearing: logging *what was shown, in which slot, at what score* is what makes every offline question answerable later ("what fraction of my 👍 came from explore slots?", "is my shown-topic entropy collapsing?"). Deployed recommenders live and die by this log.
+
+### 2.7 Fields and search, still with no server
+
+Every paper carries one or more **field tags** from a fixed list of common physical-AI research fields; the first tag is its main field. `pipeline/categorize.py` holds the rules in one table and applies them to title + abstract + arXiv categories. Scripts tag, Claude never does — the same split as ranking, and it costs the routine nothing. Per field: 3 points for each rule pattern in the title, 1 for each in the abstract, 1 for a matching arXiv category; 2 points make a tag, so one passing mention in the abstract does not. The highest score is the main field (ties go to the earlier row); a paper with no tag gets *Other*. The tags are a pure function of stored text and the table, so nothing is stored: `select.py` tags every paper again on each run, a rule change re-tags the whole database on the next run, and `data/` is never touched.
+
+| key | field |
+|---|---|
+| `manipulation` | Manipulation & grasping |
+| `locomotion` | Locomotion & humanoids |
+| `navigation` | Navigation & mobile robots |
+| `vla` | VLA & foundation policies |
+| `learning` | Imitation & reinforcement learning |
+| `world-models` | World models & video prediction |
+| `perception` | Perception & 3D scenes |
+| `sim` | Simulation, sim-to-real & data |
+| `hardware` | Hardware, tactile & sensing |
+| `planning` | Planning, control & safety |
+| `hri` | HRI & teleoperation |
+| `datasets` | Datasets & benchmarks |
+| `other` | Other: driving, aerial, field, medical (and papers no rule matches) |
+
+The rules are an **engineering heuristic**, not a published method; they were checked by hand on 2026-10-28. The Claude session that wrote them judged 60 random papers against their abstracts, tuned the rules once, then judged 60 fresh papers blind: on the fresh ones 83% of the tags given were right, 72% of the tags a paper clearly needs were found, and the main field was right for 46 of 60. Weakest: *Perception* over-tags vision papers, and *Other* misses domain papers that also hit a core field.
+
+Pages, all static files on GitHub Pages:
+
+- `docs/categories.md` — every paper ever ingested (seed rows excluded), one collapsed section per field, newest first, with a link to the digest page it appeared on and its TL;DR when it was in a slate. TL;DRs are read back from the digest pages, never written anew.
+- `docs/search.md` — a plain HTML input and a short inline script; no framework, no CDN, no build step beyond Jekyll. It fetches `search.json` by a relative path (the site lives under `/physical-ai-daily/`) and keeps the papers whose title, authors, abstract, TL;DR or field name contain every typed word; title matches first, then newest. The query lives in the URL (`?q=…&field=…`), so the index page's search box is a plain GET form. The script must never contain double curly braces: Pages runs the page through Liquid.
+- `docs/search.json` — one row per paper: id, title, authors, dates, tags, digest date, TL;DR, and the first 400 characters of the abstract. Full abstracts made it 3.4 MB gzipped at 5.6k papers; cut, it is 1.4 MB.
+
+`select.py` writes both generated files on every run; the routine runs `select.py --rebuild-index` once more after writing the TL;DRs (CLAUDE.md step 5), so today's summaries are searchable the same day.
 
 ## 3. The candidate stream
 
