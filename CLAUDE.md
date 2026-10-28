@@ -33,13 +33,15 @@ Run `python3 pipeline/rank.py` and read its JSON summary.
 
 ### 4. Assemble the slate + digest skeleton
 
-Run `python3 pipeline/select.py`, appending `--scores data/scores_today.json` when step 2–3 reported `"scored"`. It orders today's candidates (model-score order with slot `exploit` when scores are given; otherwise the Phase 0 policy: HF community signal → cs.RO primary → cross-lists → keyword-net, newest first), writes `docs/daily/<date>.md` with `<!-- tldr:<id> -->` placeholders, appends the slate to `data/shown.jsonl` (idempotent on re-runs), and regenerates `docs/index.md`.
+Run `python3 pipeline/select.py`, appending `--scores data/scores_today.json` when step 2–3 reported `"scored"`. It orders today's candidates (model-score order with slot `exploit` when scores are given; otherwise the Phase 0 policy: HF community signal → cs.RO primary → cross-lists → keyword-net, newest first), writes `docs/daily/<date>.md` with `<!-- tldr:<id> -->` placeholders, appends the slate to `data/shown.jsonl` (idempotent on re-runs), and regenerates `docs/index.md`, `docs/categories.md` and `docs/search.json` (every paper, tagged by the field rules in `pipeline/categorize.py`).
 
 **Degraded path** (arXiv unreachable, or zero new candidates): `python3 pipeline/select.py --note "<one-line reason>"` writes a short no-digest page instead. Then go straight to step 6 and record `"status": "degraded"`.
 
 ### 5. Write the digest prose
 
 Edit `docs/daily/<date>.md`: replace the placeholder line between each `<!-- tldr:<id> -->` … `<!-- /tldr:<id> -->` pair with 1–3 sentences — what the paper does, and why it matters for physical AI. Source material is the paper's `abstract` field in `data/papers/<YYYY-MM>.jsonl`, nothing else. If an abstract is vague, report what it *claims*; never invent results, numbers, venues, or affiliations. Touch nothing outside the tldr markers.
+
+Then run `python3 pipeline/select.py --rebuild-index`, so `docs/categories.md` and `docs/search.json` pick up today's TL;DRs.
 
 ### 6. Log, commit, push
 
@@ -69,6 +71,7 @@ Re-ratings are allowed: the same `arxiv_id` may appear in `ratings.jsonl` more t
 ## Hard rules
 
 - **Pipeline scripts are the sole ranking authority.** Phase 0's ordering policy lives in `select.py`; when the ranker is active it is `rank.py`'s scores. Claude's editorial freedom is the prose inside tldr markers, nothing structural.
+- **Field tags are script output too.** `pipeline/categorize.py`'s keyword rules tag every paper (design §2.7). Never tag a paper by hand, and never edit `docs/categories.md` or `docs/search.json`: `select.py` rewrites them each run.
 - **The activation gate is human-controlled.** `pipeline/ranker_config.json` (`activated`, `min_positives`) changes only through the design §7.1 validation workflow — reproduction check + low-label curve on the public Scholar Inbox dataset — never in a routine run.
 - **Abstracts only.** No summary content from memory, guesses, or other sources.
 - **Never commit external datasets.** The Scholar Inbox ratings dataset (design §7.1) is CC BY-NC-ND: download to `data/eval/` (gitignored) at eval time, never redistribute.

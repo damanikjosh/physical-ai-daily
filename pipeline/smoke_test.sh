@@ -46,6 +46,22 @@ python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert d["slate"]==["260
 grep -q '<!-- tldr:2608.00001 -->' "$TMP/docs/daily/2026-08-11.md"
 grep -q 'issues/new?labels=rating&title=rate%3A+2608.00001+%3D+up' "$TMP/docs/daily/2026-08-11.md"
 grep -q 'cross-listed to `cs.RO`' "$TMP/docs/daily/2026-08-11.md"
+grep -q '· 🏷 Manipulation & grasping, Locomotion & humanoids' "$TMP/docs/daily/2026-08-11.md"
+
+step "select: field tags, docs/categories.md and docs/search.json hold every paper"
+python3 - "$TMP" <<'PYEOF'
+import json, sys
+tmp = sys.argv[1]
+db = json.load(open(f"{tmp}/docs/search.json"))
+primary = {p["arxiv_id"]: p["primary"] for p in db["papers"]}
+assert primary == {"2608.00001": "manipulation", "2608.00002": "locomotion", "2608.00003": "vla",
+                   "2608.00004": "hri"}, primary
+for p in db["papers"]:
+    assert p["categories"][0] == p["primary"] and set(p["categories"]) <= set(db["fields"]), p
+    assert p["digest"] == "2026-08-11" and p["tldr"] is None, p  # TL;DRs still pending
+page = open(f"{tmp}/docs/categories.md").read()
+assert all(f"https://arxiv.org/abs/{i}" in page for i in primary), page
+PYEOF
 
 step "select: re-run rewrites the page but logs nothing new to shown.jsonl"
 OUT=$(python3 pipeline/select.py --repo-root "$TMP" --date 2026-08-11)
@@ -63,6 +79,29 @@ python3 -c 'import sys; assert sum(1 for l in open(sys.argv[1]) if l.strip()) ==
 step "index: lists both days, newest first"
 grep -q 'daily/2026-08-12.md' "$TMP/docs/index.md"
 grep -q 'daily/2026-08-11.md' "$TMP/docs/index.md"
+grep -q '<form action="search.html">' "$TMP/docs/index.md"
+
+step "rebuild-index: a written TL;DR reaches docs/search.json and docs/categories.md"
+python3 - "$TMP/docs/daily/2026-08-11.md" <<'PYEOF'
+import sys
+path = sys.argv[1]
+text = open(path).read()
+start = text.index("<!-- tldr:2608.00001 -->\n") + len("<!-- tldr:2608.00001 -->\n")
+end = text.index("\n<!-- /tldr:2608.00001 -->")
+open(path, "w").write(text[:start] + "Smoke-test summary line." + text[end:])
+PYEOF
+python3 pipeline/select.py --repo-root "$TMP" --rebuild-index
+python3 -c '
+import json, sys
+db = json.load(open(sys.argv[1]))
+tldr = {p["arxiv_id"]: p["tldr"] for p in db["papers"]}
+assert tldr["2608.00001"] == "Smoke-test summary line." and tldr["2608.00002"] is None, tldr
+' "$TMP/docs/search.json"
+grep -q 'Smoke-test summary line' "$TMP/docs/categories.md"
+
+step "pages: no Liquid braces in the search page, no /-rooted links (the site lives under /physical-ai-daily/)"
+if grep -n '{{\|{%' docs/search.md; then exit 1; fi
+if grep -nE '(href|src|action)="/|\]\(/|fetch\("/' docs/search.md "$TMP/docs/index.md" "$TMP/docs/categories.md"; then exit 1; fi
 
 step "rank: production config is activated but dormant below min_positives (cold start)"
 OUT=$(python3 pipeline/rank.py --repo-root "$TMP" --date 2026-08-11 --config pipeline/ranker_config.json)
