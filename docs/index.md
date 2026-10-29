@@ -4,10 +4,11 @@ A personal daily digest of physical-AI papers — robotics, embodied AI, manipul
 
 <form action="search.html"><input type="search" name="q" placeholder="Search all 5,720 papers" aria-label="Search all papers" size="40"> <button type="submit">Search</button></form>
 
-**Latest digest → [2026-10-28](daily/2026-10-28.md)**
+**Latest digest → [2026-10-29](daily/2026-10-29.md)**
 
 ## Archive
 
+- [2026-10-29](daily/2026-10-29.md)
 - [2026-10-28](daily/2026-10-28.md)
 - [2026-10-27](daily/2026-10-27.md)
 - [2026-10-26](daily/2026-10-26.md)
