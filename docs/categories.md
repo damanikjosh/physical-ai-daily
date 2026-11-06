@@ -1,10 +1,26 @@
 # Papers by field
 
-All 6,308 papers the digest has ingested, newest first. A paper sits in every field its tags name; the first tag is its main field. Tags come from the keyword rules in `pipeline/categorize.py`. [Search](search.md) · [Back to digests](index.md)
+All 6,376 papers the digest has ingested, newest first. A paper sits in every field its tags name; the first tag is its main field. Tags come from the keyword rules in `pipeline/categorize.py`. [Search](search.md) · [Back to digests](index.md)
 
 <details markdown="1">
-<summary>Manipulation & grasping (1,330)</summary>
+<summary>Manipulation & grasping (1,346)</summary>
 
+- 2026-11-06 · [Closed-Loop Physics-Based Manipulation Evaluation at a Commodity Price: What 4.4 L4 GPU hours at $3.50 Buys You](https://arxiv.org/abs/2611.07441) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MessyNav: Zero-Shot Navigation via Manipulation in Messy Environments](https://arxiv.org/abs/2611.07417) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [VREgo: Consumer VR Headsets for Learning Robot Manipulation from Egocentric Demonstrations](https://arxiv.org/abs/2611.07272) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [CRISP: Constraint-Resolved Interactions between Subsystems for Predictive Whole-Body Cooperation](https://arxiv.org/abs/2611.07268) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [An Empirical Study of Reinforcement Learning for Keypoint Positioning of Deformable Linear Objects](https://arxiv.org/abs/2611.07261) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Adaptive Hybrid Force-Vision Control with EMG-Derived References for Deformable Bottle Manipulation](https://arxiv.org/abs/2611.07235) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Spatial-UMI-Dream: Scaling World Action Models with Metric Geometry for UMI Manipulation](https://arxiv.org/abs/2611.07229) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [VABAR: A Variational Automation Benchmark for Agentic Robotics](https://arxiv.org/abs/2611.06881) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Rethinking Self-Repair in Code-as-Policy Agents: What Drives Retry Success?](https://arxiv.org/abs/2611.06863) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dexterous Robotic Hands in the Foundation-Model Era: A Full-Stack Survey of Hardware, Data, Cross-Embodiment Transfer, Learning, and Evaluation](https://arxiv.org/abs/2611.06724) · [digest](daily/2026-11-06.md) — A full-stack survey of dexterous robotic hands in the foundation-model era, covering hardware, data collection, cross-embodiment transfer, learning, and evaluation across literature from January 2024 to early November 2026. Key takeaways: the value of human data depends on kinematic/visual/contact alignment rather than volume, shared action representations don't remove embodiment-specific force/latency/contact constraints, and task completion alone doesn't establish physical correctness — the authors lay out eleven open problems and propose more measurable reporting standards.
+- 2026-11-06 · [Which Physical Tactile Cues Matter for Contact-Rich Imitation Learning? A Controlled Real-Robot Study](https://arxiv.org/abs/2611.06673) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Robocasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation](https://arxiv.org/abs/2611.06475) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [$A^3$-VLA: Automatic Perception-Guided Attention Alignment for Robot Manipulation](https://arxiv.org/abs/2611.06447) · [digest](daily/2026-11-06.md) — VLA models trained purely on the action-prediction objective can latch onto task-irrelevant visual shortcuts instead of the target object and interaction region. $A^3$-VLA derives explicit perceptual guidance from the manipulation process itself — heuristic target/robot regions refined by a segmentation model — and trains with an attention-allocation loss plus a contrastive loss aligning those regions to language instructions. It improves multiple VLA backbones by 6.5–25.2% success rate across simulated and real-world benchmarks.
+- 2026-11-06 · [Vortex-Induced Torque in Grasping Soft Objects: Influence of Geometry and Pneumatic Parameters](https://arxiv.org/abs/2611.06359) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Online Adaptation to Latent Physical Properties for Learning from Demonstration](https://arxiv.org/abs/2611.06118) · [digest](daily/2026-11-06.md) — Manipulating visually-identical objects with different hidden physical properties (e.g. center of mass) requires adapting actions on the fly. This learning-from-demonstration method jointly learns a dynamics model and latent physical-property representations from demonstrations, then updates only the latent estimate online — using the mismatch between predicted and actual observations — to condition a fixed imitation policy during execution. Real-world and simulation tests show the online adaptation improves task success, though success on center-of-mass values unseen during demonstration stayed around 30%, showing limited generalization to truly novel physical properties.
+- 2026-11-06 · [Learning Object-Centric Motion Priors from Human for Robotic Dexterous Manipulation](https://arxiv.org/abs/2611.05979) · [digest](daily/2026-11-06.md) — Rather than directly imitating human demonstrations, this method mines human-object interaction datasets to predict future hand-object states, turning those predictions into a general-purpose RL reward that cuts the need for task-specific reward engineering. Across three manipulation tasks in simulation and the real world, it beats prior state-of-the-art on success rate and generalization to novel objects, and the authors show the learned skills transfer across different robot hands.
 - 2026-11-05 · [FWIK: Multi-Waypoint IK Selection via Lookahead Graph Search](https://arxiv.org/abs/2611.05897) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [GRASP: Gradient-Guided Sampling for Contact-Rich Physics-Based Motion Retargeting](https://arxiv.org/abs/2611.05754) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [MESA: An Evaluation Framework for Compositional, Semantic, and Spatial Generalization in Robotics](https://arxiv.org/abs/2611.05567) · [digest](daily/2026-11-05.md)
@@ -1339,8 +1355,14 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Locomotion & humanoids (518)</summary>
+<summary>Locomotion & humanoids (524)</summary>
 
+- 2026-11-06 · [CRISP: Constraint-Resolved Interactions between Subsystems for Predictive Whole-Body Cooperation](https://arxiv.org/abs/2611.07268) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Perceptive Humanoid Motion from Simulation](https://arxiv.org/abs/2611.06908) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [SCRUB: Contact-Based Surface-Frame Estimation for Force-Motion Control with an Armless Quadruped](https://arxiv.org/abs/2611.06649) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Playing Soccer Like Humans Do: Learning Versatile and Agile Humanoid Soccer via Latent Motion Priors](https://arxiv.org/abs/2611.06564) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [H^2MARL: Hierarchical Heterogeneous Multi-agent Reinforcement Learning for Humanoid Robot Control](https://arxiv.org/abs/2611.06523) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Riemannian Optimization-based Whole-body Obstacle Avoidance for Mobile Continuum Robots in Cluttered Environments](https://arxiv.org/abs/2611.06214) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [GRASP: Gradient-Guided Sampling for Contact-Rich Physics-Based Motion Retargeting](https://arxiv.org/abs/2611.05754) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Contact-Implicit Whole-Body Trajectory Optimization for Dynamic Humanoid Locomotion on Parameterizable Uneven Terrain](https://arxiv.org/abs/2611.05585) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Ctrl-F: Force as an Interface for Humanoid Loco-Manipulation](https://arxiv.org/abs/2611.05507) · [digest](daily/2026-11-05.md)
@@ -1863,8 +1885,13 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Navigation & mobile robots (529)</summary>
+<summary>Navigation & mobile robots (534)</summary>
 
+- 2026-11-06 · [MessyNav: Zero-Shot Navigation via Manipulation in Messy Environments](https://arxiv.org/abs/2611.07417) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [When to Ask for Help: Uncertainty-Triggered Aerial Refinement for Off-Road Navigation](https://arxiv.org/abs/2611.06702) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Beyond Infraction Scores: Failure-Boundary Profiles for Closed-Loop Evaluation of Driving and Robot Navigation Agents](https://arxiv.org/abs/2611.06453) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Scale Anchoring via Implicit Semantics and Sequence-Consistent Loop Closure for VGGT-Based SLAM](https://arxiv.org/abs/2611.06308) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Riemannian Optimization-based Whole-body Obstacle Avoidance for Mobile Continuum Robots in Cluttered Environments](https://arxiv.org/abs/2611.06214) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [Reflection-Robust Stereo Visual-Inertial Odometry via Kalman-Filtered Ground-Height Estimation](https://arxiv.org/abs/2611.05938) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [OdorSpaces: Visual-Olfactory Embodied Navigation in 3D Environments](https://arxiv.org/abs/2611.05738) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [WayTrace: A Map-to-Language-to-Trace Hierarchy for Embodied Urban Navigation](https://arxiv.org/abs/2611.05129) · [digest](daily/2026-11-05.md)
@@ -2398,8 +2425,22 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>VLA & foundation policies (1,342)</summary>
+<summary>VLA & foundation policies (1,356)</summary>
 
+- 2026-11-06 · [IMUDINO: Self-distilled Foundation Model for Inertial Sensing](https://arxiv.org/abs/2611.07437) · [digest](daily/2026-11-06.md) — IMUDINO adapts the DINO self-supervised learning paradigm to inertial (IMU) data, using semantics-preserving motion transformations and a frequency-aware transformer encoder that natively handles varying input length and sampling rate. The authors position it as the first inertial-sensing foundation model to achieve competitive performance across human activity recognition, health, motion capture, and robot odometry simultaneously, generalizing across users, sensor placements, and embodiments.
+- 2026-11-06 · [MessyNav: Zero-Shot Navigation via Manipulation in Messy Environments](https://arxiv.org/abs/2611.07417) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Kinematic Hypothesis Context: Embodiment-Conditioned Learned Video Coding for Bandwidth-Limited Robot Policy Uplinks](https://arxiv.org/abs/2611.07411) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [From Pixels to Actions - Towards Native Vision-Language-Action Policies](https://arxiv.org/abs/2611.06918) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [BEAKER: An Expert-Curated Benchmark for Embodied Brains in Self-Driving Chemical Laboratories](https://arxiv.org/abs/2611.06911) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement](https://arxiv.org/abs/2611.06905) · [digest](daily/2026-11-06.md) — Most RL-based self-improvement for generalist robot policies has targeted a single deployment task; this work asks whether a generalist policy can improve across many diverse tasks simultaneously online. Through structured evaluations of value estimation, policy extraction, and resource allocation, the authors find that the right recipe not only improves performance across tasks trained online but also generalizes to tasks never seen during that training — with training task distribution and value-based RL identified as the critical ingredients.
+- 2026-11-06 · [VABAR: A Variational Automation Benchmark for Agentic Robotics](https://arxiv.org/abs/2611.06881) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Open-HumanScale: An Open Recipe for Scaling Human and Robot Experience for Embodied Foundation Models](https://arxiv.org/abs/2611.06817) · [digest](daily/2026-11-06.md) — Open-HumanScale is an open recipe for pretraining embodied foundation models on 50,000 hours of curated egocentric human video, revealing a log-linear scaling law between pretraining hours and downstream robot success. The purely human-pretrained HumanWAM-Vanilla reaches 92.08% on RoboTwin 2.0 Clean2Clean, while joint human-robot pretraining (HumanWAM-Goal) pushes Clean2Random to 84.60% and shows emergent in-context adaptation to unseen visual goals without parameter updates; the corpus, pipelines, and checkpoints are open-sourced.
+- 2026-11-06 · [Dexterous Robotic Hands in the Foundation-Model Era: A Full-Stack Survey of Hardware, Data, Cross-Embodiment Transfer, Learning, and Evaluation](https://arxiv.org/abs/2611.06724) · [digest](daily/2026-11-06.md) — A full-stack survey of dexterous robotic hands in the foundation-model era, covering hardware, data collection, cross-embodiment transfer, learning, and evaluation across literature from January 2024 to early November 2026. Key takeaways: the value of human data depends on kinematic/visual/contact alignment rather than volume, shared action representations don't remove embodiment-specific force/latency/contact constraints, and task completion alone doesn't establish physical correctness — the authors lay out eleven open problems and propose more measurable reporting standards.
+- 2026-11-06 · [Where Is VLA Inference Time Spent? Bottlenecks and Optimization Interactions Across GPUs](https://arxiv.org/abs/2611.06710) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [$A^3$-VLA: Automatic Perception-Guided Attention Alignment for Robot Manipulation](https://arxiv.org/abs/2611.06447) · [digest](daily/2026-11-06.md) — VLA models trained purely on the action-prediction objective can latch onto task-irrelevant visual shortcuts instead of the target object and interaction region. $A^3$-VLA derives explicit perceptual guidance from the manipulation process itself — heuristic target/robot regions refined by a segmentation model — and trains with an attention-allocation loss plus a contrastive loss aligning those regions to language instructions. It improves multiple VLA backbones by 6.5–25.2% success rate across simulated and real-world benchmarks.
+- 2026-11-06 · [A Layered View of LLM Support in Underwater Robotics](https://arxiv.org/abs/2611.06162) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [UniCompress: From Multi-LoRA Experts to One Compact Model for Edge Intelligence](https://arxiv.org/abs/2611.06075) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MotoVerse: A Benchmark for Predictive Perception of Motorized Two-Wheelers in Dense Unstructured Traffic](https://arxiv.org/abs/2611.06007) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [Robots in the City: Persona-Based Perceptions of Urban Robots](https://arxiv.org/abs/2611.05954) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Correct Robots Before They Make Mistakes: Proactive Human-in-the-Loop Intervention via Preference Learning](https://arxiv.org/abs/2611.05667) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [MESA: An Evaluation Framework for Compositional, Semantic, and Spatial Generalization in Robotics](https://arxiv.org/abs/2611.05567) · [digest](daily/2026-11-05.md)
@@ -3746,8 +3787,31 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Imitation & reinforcement learning (2,027)</summary>
+<summary>Imitation & reinforcement learning (2,050)</summary>
 
+- 2026-11-06 · [Kinematic Hypothesis Context: Embodiment-Conditioned Learned Video Coding for Bandwidth-Limited Robot Policy Uplinks](https://arxiv.org/abs/2611.07411) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dynamic Watermarking and Action-Conditioned Latent Dynamics for Secure Vision-Based Controllers](https://arxiv.org/abs/2611.07403) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Adversarial Multiplicity: Cherry-Picked Models and the Limits of Disclosure](https://arxiv.org/abs/2611.07378) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Efficient Diffusion Policy Fine Tuning with Latent Noise Representation Bridging](https://arxiv.org/abs/2611.07275) · [digest](daily/2026-11-06.md) — Fine-tuning diffusion/flow policies with RL by only adjusting the initial noise is cheap but suffers from "noise aliasing" — no clean link between noise-space and action-space value. The paper's Latent Noise Linear MDP formulation and resulting LARBRID algorithm learn a shared representation that bridges the two, reporting 2–3x performance gains on robotic locomotion and manipulation benchmarks without backprop through time.
+- 2026-11-06 · [VREgo: Consumer VR Headsets for Learning Robot Manipulation from Egocentric Demonstrations](https://arxiv.org/abs/2611.07272) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [An Empirical Study of Reinforcement Learning for Keypoint Positioning of Deformable Linear Objects](https://arxiv.org/abs/2611.07261) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MAC-v2: Long-horizon model-based value expansion from pixels](https://arxiv.org/abs/2611.07245) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Spatial-UMI-Dream: Scaling World Action Models with Metric Geometry for UMI Manipulation](https://arxiv.org/abs/2611.07229) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [From Pixels to Actions - Towards Native Vision-Language-Action Policies](https://arxiv.org/abs/2611.06918) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Reinforcement Learning Enables Scaling Generalist Robot Policy Improvement](https://arxiv.org/abs/2611.06905) · [digest](daily/2026-11-06.md) — Most RL-based self-improvement for generalist robot policies has targeted a single deployment task; this work asks whether a generalist policy can improve across many diverse tasks simultaneously online. Through structured evaluations of value estimation, policy extraction, and resource allocation, the authors find that the right recipe not only improves performance across tasks trained online but also generalizes to tasks never seen during that training — with training task distribution and value-based RL identified as the critical ingredients.
+- 2026-11-06 · [Rethinking Self-Repair in Code-as-Policy Agents: What Drives Retry Success?](https://arxiv.org/abs/2611.06863) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dexterous Robotic Hands in the Foundation-Model Era: A Full-Stack Survey of Hardware, Data, Cross-Embodiment Transfer, Learning, and Evaluation](https://arxiv.org/abs/2611.06724) · [digest](daily/2026-11-06.md) — A full-stack survey of dexterous robotic hands in the foundation-model era, covering hardware, data collection, cross-embodiment transfer, learning, and evaluation across literature from January 2024 to early November 2026. Key takeaways: the value of human data depends on kinematic/visual/contact alignment rather than volume, shared action representations don't remove embodiment-specific force/latency/contact constraints, and task completion alone doesn't establish physical correctness — the authors lay out eleven open problems and propose more measurable reporting standards.
+- 2026-11-06 · [Which Physical Tactile Cues Matter for Contact-Rich Imitation Learning? A Controlled Real-Robot Study](https://arxiv.org/abs/2611.06673) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Compounding Physical RSI: Turning Execution Failure into Inherited Capability](https://arxiv.org/abs/2611.06654) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dynamic Shape Control of Soft Trunk Robots](https://arxiv.org/abs/2611.06625) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Enhanced Imitation Learning of Model Predictive Control through Importance Weighting](https://arxiv.org/abs/2611.06622) · [digest](daily/2026-11-06.md) — Neural nets trained to imitate model predictive control (MPC) for real-time power-electronics control usually learn from either uniformly sampled data (consistent but weak on real operating regions) or simulated trajectories (good on-trajectory but poor elsewhere). This paper weights the training samples by kernel-density estimates of experimental data to combine both strengths, demonstrating measurable gains on an MPC controller for a dual active bridge converter, validated experimentally.
+- 2026-11-06 · [Playing Soccer Like Humans Do: Learning Versatile and Agile Humanoid Soccer via Latent Motion Priors](https://arxiv.org/abs/2611.06564) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [H^2MARL: Hierarchical Heterogeneous Multi-agent Reinforcement Learning for Humanoid Robot Control](https://arxiv.org/abs/2611.06523) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Robocasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation](https://arxiv.org/abs/2611.06475) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [TwinBridge: Digital Twin-Driven Policy and Reward Transfer for Real-World Reinforcement Learning in Laboratory Robotics](https://arxiv.org/abs/2611.06442) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Online Adaptation to Latent Physical Properties for Learning from Demonstration](https://arxiv.org/abs/2611.06118) · [digest](daily/2026-11-06.md) — Manipulating visually-identical objects with different hidden physical properties (e.g. center of mass) requires adapting actions on the fly. This learning-from-demonstration method jointly learns a dynamics model and latent physical-property representations from demonstrations, then updates only the latent estimate online — using the mismatch between predicted and actual observations — to condition a fixed imitation policy during execution. Real-world and simulation tests show the online adaptation improves task success, though success on center-of-mass values unseen during demonstration stayed around 30%, showing limited generalization to truly novel physical properties.
+- 2026-11-06 · [Fluidic Body: Swarm Robots as a Fluid Extension of the Hand](https://arxiv.org/abs/2611.06068) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Learning Object-Centric Motion Priors from Human for Robotic Dexterous Manipulation](https://arxiv.org/abs/2611.05979) · [digest](daily/2026-11-06.md) — Rather than directly imitating human demonstrations, this method mines human-object interaction datasets to predict future hand-object states, turning those predictions into a general-purpose RL reward that cuts the need for task-specific reward engineering. Across three manipulation tasks in simulation and the real world, it beats prior state-of-the-art on success rate and generalization to novel objects, and the authors show the learned skills transfer across different robot hands.
 - 2026-11-05 · [Diversity-Aware Experience Replay via Statistical Leverage Scores](https://arxiv.org/abs/2611.05929) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Time-to-Goal: Learned Temporal Metrics for Long-Horizon Planning with JEPA World Models](https://arxiv.org/abs/2611.05847) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [RACE: Calibrated Cumulative Scoring for Rollout-Free Robot Policy Checkpoint Selection](https://arxiv.org/abs/2611.05838) · [digest](daily/2026-11-05.md)
@@ -5779,8 +5843,14 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>World models & video prediction (873)</summary>
+<summary>World models & video prediction (879)</summary>
 
+- 2026-11-06 · [Dynamic Watermarking and Action-Conditioned Latent Dynamics for Secure Vision-Based Controllers](https://arxiv.org/abs/2611.07403) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Spatial-UMI-Dream: Scaling World Action Models with Metric Geometry for UMI Manipulation](https://arxiv.org/abs/2611.07229) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Motion-guided Contrastive Regularization For Latent World Models](https://arxiv.org/abs/2611.06901) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Detecting Silent Action-Interface Mismatch with Calibrated Relational World Models](https://arxiv.org/abs/2611.06653) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MKD2World: A Typed Spatial MarkDown World Model For Web Agents](https://arxiv.org/abs/2611.06544) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [ReactWorld: Structuring Interaction Responses for Embodied Video Generation](https://arxiv.org/abs/2611.06120) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [CellCanon: An Agentic Cellular World Model for Prediction, Explanation, and Observation-Driven Updating](https://arxiv.org/abs/2611.05890) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Time-to-Goal: Learned Temporal Metrics for Long-Horizon Planning with JEPA World Models](https://arxiv.org/abs/2611.05847) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Jev with Foresight: Safe Language-Guided Autonomous Driving via a Language World Model](https://arxiv.org/abs/2611.05448) · [digest](daily/2026-11-05.md)
@@ -6658,8 +6728,19 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Perception & 3D scenes (1,263)</summary>
+<summary>Perception & 3D scenes (1,274)</summary>
 
+- 2026-11-06 · [VIPA: View-Invariant Projector-Based Adversarial Attack](https://arxiv.org/abs/2611.07443) · [digest](daily/2026-11-06.md) — Projector-based adversarial attacks fool image classifiers by projecting crafted light patterns onto real-world scenes, but prior work modeled the attack from a single static viewpoint. VIPA simulates the projector-camera interaction across multiple viewpoints and jointly optimizes the projected pattern over them, achieving higher attack success rates than existing methods while staying robust and stealthy as the viewing angle changes — relevant to physical-AI perception security.
+- 2026-11-06 · [Kinematic Hypothesis Context: Embodiment-Conditioned Learned Video Coding for Bandwidth-Limited Robot Policy Uplinks](https://arxiv.org/abs/2611.07411) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [VREgo: Consumer VR Headsets for Learning Robot Manipulation from Egocentric Demonstrations](https://arxiv.org/abs/2611.07272) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [From Pixels to Actions - Towards Native Vision-Language-Action Policies](https://arxiv.org/abs/2611.06918) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [BEAKER: An Expert-Curated Benchmark for Embodied Brains in Self-Driving Chemical Laboratories](https://arxiv.org/abs/2611.06911) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Perceptive Humanoid Motion from Simulation](https://arxiv.org/abs/2611.06908) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Motion-guided Contrastive Regularization For Latent World Models](https://arxiv.org/abs/2611.06901) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [$A^3$-VLA: Automatic Perception-Guided Attention Alignment for Robot Manipulation](https://arxiv.org/abs/2611.06447) · [digest](daily/2026-11-06.md) — VLA models trained purely on the action-prediction objective can latch onto task-irrelevant visual shortcuts instead of the target object and interaction region. $A^3$-VLA derives explicit perceptual guidance from the manipulation process itself — heuristic target/robot regions refined by a segmentation model — and trains with an attention-allocation loss plus a contrastive loss aligning those regions to language instructions. It improves multiple VLA backbones by 6.5–25.2% success rate across simulated and real-world benchmarks.
+- 2026-11-06 · [UniLoop: Unified Loop Closure Detection from Retrieval to Geometric Verification and Relative Pose Estimation](https://arxiv.org/abs/2611.06378) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [3D Pose Estimation in Projection Space via Pixel-level Visible Light Communication](https://arxiv.org/abs/2611.06121) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MotoVerse: A Benchmark for Predictive Perception of Motorized Two-Wheelers in Dense Unstructured Traffic](https://arxiv.org/abs/2611.06007) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [Robots in the City: Persona-Based Perceptions of Urban Robots](https://arxiv.org/abs/2611.05954) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [LumiTac: Compact, High-Rate Six-Axis Optical Tactile Sensing for Human-Robot Interaction](https://arxiv.org/abs/2611.05936) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [WayPOP: A Panoramic Open-Set Panoptic Tracking Benchmark](https://arxiv.org/abs/2611.05801) · [digest](daily/2026-11-05.md)
@@ -7927,8 +8008,15 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Simulation, sim-to-real & data (509)</summary>
+<summary>Simulation, sim-to-real & data (516)</summary>
 
+- 2026-11-06 · [An Empirical Study of Reinforcement Learning for Keypoint Positioning of Deformable Linear Objects](https://arxiv.org/abs/2611.07261) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Perceptive Humanoid Motion from Simulation](https://arxiv.org/abs/2611.06908) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [VABAR: A Variational Automation Benchmark for Agentic Robotics](https://arxiv.org/abs/2611.06881) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Interactive World Simulation with Cosmos for Physical AI](https://arxiv.org/abs/2611.06627) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [H^2MARL: Hierarchical Heterogeneous Multi-agent Reinforcement Learning for Humanoid Robot Control](https://arxiv.org/abs/2611.06523) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Beyond Infraction Scores: Failure-Boundary Profiles for Closed-Loop Evaluation of Driving and Robot Navigation Agents](https://arxiv.org/abs/2611.06453) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [TwinBridge: Digital Twin-Driven Policy and Reward Transfer for Real-World Reinforcement Learning in Laboratory Robotics](https://arxiv.org/abs/2611.06442) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [Does Your Trial Simulator Know What the Drug Does? An Intervention-Blind Test of Interventional Validity on 7,207 Registered Trials](https://arxiv.org/abs/2611.05907) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [LLMs as MDP Designers: A Dependency-Aware Agentic Framework for Automated Robot Policy Generation](https://arxiv.org/abs/2611.04974) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [PrimeSim: A Generalist World Model Simulator from Large-Scale Cross-Embodiment Demonstrations](https://arxiv.org/abs/2611.04870) · [digest](daily/2026-11-05.md)
@@ -8442,8 +8530,19 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Hardware, tactile & sensing (725)</summary>
+<summary>Hardware, tactile & sensing (736)</summary>
 
+- 2026-11-06 · [IMUDINO: Self-distilled Foundation Model for Inertial Sensing](https://arxiv.org/abs/2611.07437) · [digest](daily/2026-11-06.md) — IMUDINO adapts the DINO self-supervised learning paradigm to inertial (IMU) data, using semantics-preserving motion transformations and a frequency-aware transformer encoder that natively handles varying input length and sampling rate. The authors position it as the first inertial-sensing foundation model to achieve competitive performance across human activity recognition, health, motion capture, and robot odometry simultaneously, generalizing across users, sensor placements, and embodiments.
+- 2026-11-06 · [Curvature by Design: A Support Structure for Continuum Robots](https://arxiv.org/abs/2611.07091) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dexterous Robotic Hands in the Foundation-Model Era: A Full-Stack Survey of Hardware, Data, Cross-Embodiment Transfer, Learning, and Evaluation](https://arxiv.org/abs/2611.06724) · [digest](daily/2026-11-06.md) — A full-stack survey of dexterous robotic hands in the foundation-model era, covering hardware, data collection, cross-embodiment transfer, learning, and evaluation across literature from January 2024 to early November 2026. Key takeaways: the value of human data depends on kinematic/visual/contact alignment rather than volume, shared action representations don't remove embodiment-specific force/latency/contact constraints, and task completion alone doesn't establish physical correctness — the authors lay out eleven open problems and propose more measurable reporting standards.
+- 2026-11-06 · [When to Ask for Help: Uncertainty-Triggered Aerial Refinement for Off-Road Navigation](https://arxiv.org/abs/2611.06702) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Cognitive and Behavioural Effects of Haptic Feedback for ROV Teleoperation in Hazardous Environments](https://arxiv.org/abs/2611.06689) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Which Physical Tactile Cues Matter for Contact-Rich Imitation Learning? A Controlled Real-Robot Study](https://arxiv.org/abs/2611.06673) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dynamic Shape Control of Soft Trunk Robots](https://arxiv.org/abs/2611.06625) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [H^2MARL: Hierarchical Heterogeneous Multi-agent Reinforcement Learning for Humanoid Robot Control](https://arxiv.org/abs/2611.06523) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Vortex-Induced Torque in Grasping Soft Objects: Influence of Geometry and Pneumatic Parameters](https://arxiv.org/abs/2611.06359) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Corridor-Based Monitoring and Emergency Braking Decision for Automated Vehicle Safety](https://arxiv.org/abs/2611.06287) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Riemannian Optimization-based Whole-body Obstacle Avoidance for Mobile Continuum Robots in Cluttered Environments](https://arxiv.org/abs/2611.06214) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [LumiTac: Compact, High-Rate Six-Axis Optical Tactile Sensing for Human-Robot Interaction](https://arxiv.org/abs/2611.05936) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [OUCH: Objective, Uniform, Controlled Haptic Stimulation for Automated Neurological Assessment](https://arxiv.org/abs/2611.05741) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [$\mathcal{C}^\infty$ Smooth Trajectory Planning with Application to Soft Robots](https://arxiv.org/abs/2611.05615) · [digest](daily/2026-11-05.md)
@@ -9173,8 +9272,23 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Planning, control & safety (1,003)</summary>
+<summary>Planning, control & safety (1,018)</summary>
 
+- 2026-11-06 · [Dynamic Watermarking and Action-Conditioned Latent Dynamics for Secure Vision-Based Controllers](https://arxiv.org/abs/2611.07403) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [An Ordering Optimization for Fruit-Vegetable in High-Density Environment based on Genetic Algorithm](https://arxiv.org/abs/2611.07293) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Distributed Geometric Optimization and Control of Rigid Differential-Drive Formations from Relative-Position Measurements](https://arxiv.org/abs/2611.07163) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [cuRoboV2-Fast: Fast Torque-Limited Collision-Free Motion Planning](https://arxiv.org/abs/2611.06913) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [BEAKER: An Expert-Curated Benchmark for Embodied Brains in Self-Driving Chemical Laboratories](https://arxiv.org/abs/2611.06911) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [ConDR: Conservative Reachability through Neural Hamilton-Jacobi Subsolutions](https://arxiv.org/abs/2611.06802) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Cognitive and Behavioural Effects of Haptic Feedback for ROV Teleoperation in Hazardous Environments](https://arxiv.org/abs/2611.06689) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Dynamic Shape Control of Soft Trunk Robots](https://arxiv.org/abs/2611.06625) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Enhanced Imitation Learning of Model Predictive Control through Importance Weighting](https://arxiv.org/abs/2611.06622) · [digest](daily/2026-11-06.md) — Neural nets trained to imitate model predictive control (MPC) for real-time power-electronics control usually learn from either uniformly sampled data (consistent but weak on real operating regions) or simulated trajectories (good on-trajectory but poor elsewhere). This paper weights the training samples by kernel-density estimates of experimental data to combine both strengths, demonstrating measurable gains on an MPC controller for a dual active bridge converter, validated experimentally.
+- 2026-11-06 · [H^2MARL: Hierarchical Heterogeneous Multi-agent Reinforcement Learning for Humanoid Robot Control](https://arxiv.org/abs/2611.06523) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Corridor-Based Monitoring and Emergency Braking Decision for Automated Vehicle Safety](https://arxiv.org/abs/2611.06287) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Riemannian Optimization-based Whole-body Obstacle Avoidance for Mobile Continuum Robots in Cluttered Environments](https://arxiv.org/abs/2611.06214) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [CoSafe: Cooperative Runtime Safety Assurance for Mixed-Traffic Autonomous Driving](https://arxiv.org/abs/2611.06204) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Beyond Terminal Constraints: Reliable Robot Control with Learned Safe Sets](https://arxiv.org/abs/2611.06196) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [The Effectiveness of Sliding Mode Control for Robust Vision Stabilization under the Plant-Binding Condition](https://arxiv.org/abs/2611.06028) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [ZipDrift: Generating Multimodal Short-Horizon MPC Costs with One-Step Drifting Models](https://arxiv.org/abs/2611.05793) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Translate, then decide: asymptotic optimality of latent-space control in bistable systems](https://arxiv.org/abs/2611.05736) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [$\mathcal{C}^\infty$ Smooth Trajectory Planning with Application to Soft Robots](https://arxiv.org/abs/2611.05615) · [digest](daily/2026-11-05.md)
@@ -10182,8 +10296,11 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>HRI & teleoperation (250)</summary>
+<summary>HRI & teleoperation (253)</summary>
 
+- 2026-11-06 · [VREgo: Consumer VR Headsets for Learning Robot Manipulation from Egocentric Demonstrations](https://arxiv.org/abs/2611.07272) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Cognitive and Behavioural Effects of Haptic Feedback for ROV Teleoperation in Hazardous Environments](https://arxiv.org/abs/2611.06689) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Fluidic Body: Swarm Robots as a Fluid Extension of the Hand](https://arxiv.org/abs/2611.06068) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [LumiTac: Compact, High-Rate Six-Axis Optical Tactile Sensing for Human-Robot Interaction](https://arxiv.org/abs/2611.05936) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [PyRUA-DataFarm: LLM Agent as a Cost-Efficient Teleoperator for Real-Ready Robot Data](https://arxiv.org/abs/2611.05320) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Nested Field-of-View Barriers for Teleoperated Multi-Robot Relay Chains](https://arxiv.org/abs/2611.05074) · [digest](daily/2026-11-05.md)
@@ -10438,8 +10555,11 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Datasets & benchmarks (269)</summary>
+<summary>Datasets & benchmarks (272)</summary>
 
+- 2026-11-06 · [BEAKER: An Expert-Curated Benchmark for Embodied Brains in Self-Driving Chemical Laboratories](https://arxiv.org/abs/2611.06911) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [VABAR: A Variational Automation Benchmark for Agentic Robotics](https://arxiv.org/abs/2611.06881) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MotoVerse: A Benchmark for Predictive Perception of Motorized Two-Wheelers in Dense Unstructured Traffic](https://arxiv.org/abs/2611.06007) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [WayPOP: A Panoramic Open-Set Panoptic Tracking Benchmark](https://arxiv.org/abs/2611.05801) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [YANAMI: A Large-Scale Multimodal Dataset and Benchmark for Multiturn Stateful Interaction](https://arxiv.org/abs/2611.05280) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [iMED: A Multi-Endoscope Dataset for Surgical 3D Perception](https://arxiv.org/abs/2611.04755) · [digest](daily/2026-11-05.md)
@@ -10713,8 +10833,21 @@ All 6,308 papers the digest has ingested, newest first. A paper sits in every fi
 </details>
 
 <details markdown="1">
-<summary>Other: driving, aerial, field, medical (1,350)</summary>
+<summary>Other: driving, aerial, field, medical (1,363)</summary>
 
+- 2026-11-06 · [BEAKER: An Expert-Curated Benchmark for Embodied Brains in Self-Driving Chemical Laboratories](https://arxiv.org/abs/2611.06911) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [PyRUA-REAL: Robot Exploration and Adaptive Learning through RSI in the Real World](https://arxiv.org/abs/2611.06768) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [When to Ask for Help: Uncertainty-Triggered Aerial Refinement for Off-Road Navigation](https://arxiv.org/abs/2611.06702) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [FOSCo-Net: Ego-centric Voxel Completion for Forest LiDAR Occlusions](https://arxiv.org/abs/2611.06588) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [From Admission to Retention: Predicting Durable Offspring in Quality-Diversity Search](https://arxiv.org/abs/2611.06522) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Beyond Infraction Scores: Failure-Boundary Profiles for Closed-Loop Evaluation of Driving and Robot Navigation Agents](https://arxiv.org/abs/2611.06453) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [EviSeek: An Evidence-Centric Agentic Framework for Embodied Active Information Seeking](https://arxiv.org/abs/2611.06434) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [CoSafe: Cooperative Runtime Safety Assurance for Mixed-Traffic Autonomous Driving](https://arxiv.org/abs/2611.06204) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [Can Astra Solve RoboMME without Breaking the Bank?](https://arxiv.org/abs/2611.06184) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [A Layered View of LLM Support in Underwater Robotics](https://arxiv.org/abs/2611.06162) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [STARE: Scene Text-Aware multimodal Retrieval for Everyday objects](https://arxiv.org/abs/2611.06089) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [TouchéWorld tech report : Towards Online Unified Camera--Hand Exploration in Generative Worlds](https://arxiv.org/abs/2611.06061) · [digest](daily/2026-11-06.md)
+- 2026-11-06 · [MotoVerse: A Benchmark for Predictive Perception of Motorized Two-Wheelers in Dense Unstructured Traffic](https://arxiv.org/abs/2611.06007) · [digest](daily/2026-11-06.md)
 - 2026-11-05 · [Does RRT* Work on Uneven Terrain Meshes?](https://arxiv.org/abs/2611.05885) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Closed-Loop Adaptive Sampling on a Generative Ocean Model](https://arxiv.org/abs/2611.05776) · [digest](daily/2026-11-05.md)
 - 2026-11-05 · [Beyond Accuracy: Information-Theoretic Decoder Evaluation Under Latent Intent](https://arxiv.org/abs/2611.05658) · [digest](daily/2026-11-05.md)
